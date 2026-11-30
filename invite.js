@@ -47,7 +47,7 @@ function render(g) {
         '<div class="trs"><label><input type="checkbox" class="trc" data-i="' + i + '"' + (mineN(s) > 0 ? ' checked' : '') + (s.left === 0 ? ' disabled' : '') + '> ' + esc(s.name) + (s.left === 0 ? ' (מלאה)' : '') + '</label>' +
         '<span class="trn" hidden>' + stepperHtml({ id: 'trq' + i, name: 'מספר נוסעים ב' + s.name, min: 1, value: mineN(s) > 0 ? mineN(s) : '', cls: 'sm', attrs: 'class="trq" data-i="' + i + '"' }) + ' נוסעים</span></div>').join('') +
       '</div></div>' : '') +
-    '<button type="button" class="primary" id="ok" disabled>אישור</button>' +
+    '<div class="btn-row center"><button type="button" class="btn-save" id="ok" disabled>אישור</button></div>' +
     '<p id="msg"></p>' +
     (MAP ? '<p class="mapbox"><span class="muted">מפת הגעה (לחיצה להגדלה)</span><a href="' + esc(MAP) + '"><img class="map" src="' + esc(MAP) + '" alt="מפת הגעה"></a></p>' : '');
   const count = document.getElementById('count'), ok = document.getElementById('ok'), msg = document.getElementById('msg');
@@ -58,7 +58,7 @@ function render(g) {
     let modal = document.getElementById('mapModal');
     if (!modal) {
       modal = document.createElement('div'); modal.id = 'mapModal'; modal.hidden = true;
-      modal.innerHTML = '<button type="button" id="mapClose" aria-label="סגירה">✕</button><div class="mapstage"><img id="mapBig" alt="מפת הגעה" draggable="false"></div><div class="maphint">צביטה או הקשה כפולה: הגדלה והקטנה</div>';
+      modal.innerHTML = '<button type="button" class="icon-btn overlay" id="mapClose" aria-label="סגירה">✕</button><div class="mapstage"><img id="mapBig" alt="מפת הגעה" draggable="false"></div><div class="maphint">צביטה או הקשה כפולה: הגדלה והקטנה</div>';
       document.body.append(modal);
     }
     const stage = modal.querySelector('.mapstage'), big = document.getElementById('mapBig');

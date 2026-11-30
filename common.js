@@ -195,9 +195,9 @@ function stepperHtml(o) {
   const nm = esc(o.name || o.label || ''), min = o.min == null ? 0 : o.min, max = o.max == null ? '' : o.max;
   return '<div class="stepper' + (o.cls ? ' ' + o.cls : '') + '"' + (o.hidden ? ' hidden' : '') + '>' +
     (o.label ? '<label for="' + o.id + '">' + esc(o.label) + '</label>' : '') +
-    '<button type="button" class="dec" data-step="-1" aria-label="הפחת' + (nm ? ' ' + nm : '') + '">-</button>' +
+    '<button type="button" class="icon-btn danger dec" data-step="-1" aria-label="הפחת' + (nm ? ' ' + nm : '') + '">-</button>' +
     '<input type="number" id="' + o.id + '" min="' + min + '" max="' + max + '" inputmode="numeric"' + (o.label ? '' : ' aria-label="' + nm + '"') + (o.attrs ? ' ' + o.attrs : '') + ' value="' + esc(String(o.value == null ? '' : o.value)) + '">' +
-    '<button type="button" class="inc" data-step="1" aria-label="הוסף' + (nm ? ' ' + nm : '') + '">+</button></div>';
+    '<button type="button" class="icon-btn ok inc" data-step="1" aria-label="הוסף' + (nm ? ' ' + nm : '') + '">+</button></div>';
 }
 // לחיצה על + או - משנה את השדה שלידם בין min ל-max (נקראים מהשדה בזמן הלחיצה, כך שגם max שמשתנה בקוד נשמר) ומפעילה את אירוע input שלו
 document.addEventListener('click', e => {
@@ -220,4 +220,14 @@ function iconSvg(name, size) {
 function iconBtnHtml(o) {
   const lbl = esc(o.label), ttl = esc(o.title || o.label);
   return '<button type="button" class="icon-btn ' + (o.cls || '') + (o.extra ? ' ' + o.extra : '') + '" aria-label="' + lbl + '" title="' + ttl + '"' + (o.attrs ? ' ' + o.attrs : '') + '>' + iconSvg(o.icon, o.size) + '</button>';
+}
+// כפתור שליחה (כפתור טקסט): sent=true -> ירוק "שלח שוב", אחרת אדום "שלח"
+function sendBtnHtml(sent) {
+  return '<button type="button" class="' + (sent ? 'btn-ok' : 'btn-danger') + '">' + (sent ? 'שלח שוב' : 'שלח') + '</button>';
+}
+
+// כפתור טקסט לפי תפקיד, עם אייקון לא חובה. o: label (כיתוב), role (save/add/clear/danger/ok, ללא = רגיל), icon (שם ב-ICONS), attrs (מאפיינים נוספים)
+function btnHtml(o) {
+  const cls = [o.role ? 'btn-' + o.role : '', o.icon ? 'btn-with-icon' : ''].filter(Boolean).join(' ');
+  return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + (o.attrs ? ' ' + o.attrs : '') + '>' + (o.icon ? iconSvg(o.icon, 18) : '') + esc(o.label) + '</button>';
 }

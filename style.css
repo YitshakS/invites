@@ -54,10 +54,9 @@ a:hover { text-decoration: underline; }
 .muted { color: var(--muted); }
 
 button, input, select { font: inherit; }
-button { cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: .45em 1em; }
-button.primary { background: var(--accent); color: #fff; border: none; transition: background-color .4s; }
-button.primary:hover { background: var(--accent-dark); }
-button:disabled { background: #8d9aa8; color: #fff; cursor: default; border: none; }
+/* כפתור רגיל: גודל טקסט, גובה וריפוד אחידים לכל הכפתורים (בדף הניהול ובדף ההזמנה). חריגים מגדירים לעצמם: הצג/הסתר, סמלים, + ו-, לשוניות */
+button { cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1rem; line-height: 1.25; padding: .55em .6em; }
+button:disabled { background: #8d9aa8; color: #fff; cursor: default; border-color: transparent; }
 input, select { border: 1px solid var(--line); border-radius: 10px; padding: .4em .6em; background: #fff; color: var(--ink); }
 
 .ask { color: #c62828; font-weight: bold; }
@@ -65,7 +64,7 @@ input, select { border: 1px solid var(--line); border-radius: 10px; padding: .4e
 #mapModal[hidden] { display: none; }
 #mapModal .mapstage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 #mapBig { position: absolute; left: 50%; top: 50%; width: min(96vw, 1200px); height: auto; transform: translate(-50%, -50%); transform-origin: center; border-radius: 10px; background: #fff; will-change: transform; -webkit-user-drag: none; user-select: none; }
-#mapClose { position: absolute; z-index: 2; top: 12px; left: 12px; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, .92); color: #222; font-size: 1.2rem; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+#mapClose { position: absolute; z-index: 2; top: 12px; left: 12px; }
 #mapModal .maphint { position: absolute; z-index: 2; bottom: 14px; left: 0; right: 0; text-align: center; color: #fff; font-size: .8rem; opacity: .85; pointer-events: none; }
 .mapbox { margin: .2em 0 .8em; }
 .mapbox .map { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; }

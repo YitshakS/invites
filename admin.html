@@ -13,8 +13,7 @@
     .wrap { max-width: 1200px; margin: 0 auto; padding: 12px; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0; z-index: 6; }
-    .tabs button { flex: 1; padding: .6em .4em; }
-    .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tabs button { flex: 1; }
     /* כפתור הרענון: ריבוע בגובה שורת הלשוניות, עם האייקון במרכז */
     .tabs #refresh { flex: 0 0 auto; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; line-height: 1; } /* הגובה נמתח עם שאר הכפתורים, והרוחב נקבע בקוד כך שיהיה ריבוע */
     /* חמש הכותרות תמיד בשורה אחת: הטקסט קטן עם רוחב המסך ואינו עובר שורה */
@@ -27,7 +26,6 @@
     /* רכיב: כותרת בלוק עם כפתור הסתר/הצג (הוראות, סיכום) */
     .phead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .phead b { font-size: .9rem; }
-    button.fold { padding: .1em .8em; font-size: .8rem; }
     /* רכיב: טקסט הוראות (עם muted) */
     .help-text { font-size: .85rem; line-height: 1.5; margin-top: 4px; }
     /* רכיב: הודעה צבעונית. הגוון נקבע בשם הווריאנט */
@@ -50,7 +48,7 @@
       .tabs button { padding: .3em .4em; }
       .statbox.panel, #help, #addHelp { padding: 4px 8px; margin-bottom: 4px; }
       .stats b { font-size: 1rem; line-height: 1.2; }
-      #tab-contacts > .row { margin-bottom: 4px !important; flex-wrap: nowrap; }
+      #tab-contacts > .btn-row { margin-bottom: 4px !important; flex-wrap: nowrap; }
     }
 
     /* מסך צר ואנכי (טלפון): הסטטיסטיקה עוברת לכמה שורות, כדי שהכותרות לא יעלו זו על זו */
@@ -94,8 +92,6 @@
     #tbl th.dropt { outline: 2px solid var(--accent); outline-offset: -2px; }
     .gap { display: inline-block; width: 1.2em; }
     .muted { color: var(--muted); }
-    .wa { background: #1a7f45; color: #fff; border: none; } /* ירוק כהה מעט מהירוק של וואטסאפ, כדי שהטקסט הלבן יהיה קריא */
-    .wa.new { background: #c62828; } /* "שלח" (עוד לא נשלח): באותו אדום כמו שורת הבקשה לאישור בהזמנה */
     .ok { background: #def5e5; color: #1d7a3a; }
     .no { background: #fde3e2; color: #a12622; }
     .pill { display: inline-block; font-size: .8rem; padding: 1px 9px; border-radius: 999px; background: #eef2f6; }
@@ -114,36 +110,14 @@
     .modal { background: #fff; border-radius: 14px; padding: 18px; width: min(90vw, 380px); text-align: center; }
     [hidden] { display: none !important; }
     .stage { margin-bottom: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-    button.act { padding: .55em 1.6em; }
-    /* כפתור משני בגוון הערכה: מובחן משדות הטקסט הלבנים */
-    button.tint { background: #eee7df; border-color: #d3c3b2; color: var(--accent-dark); font-weight: bold; }
-    button.tint { background: color-mix(in srgb, var(--accent) 14%, #fff); border-color: color-mix(in srgb, var(--accent) 38%, #fff); }
-    button.tint:hover { background: color-mix(in srgb, var(--accent) 24%, #fff); }
-    /* כשנעול: אותו גוון, חיוור יותר */
-    button.tint:disabled { background: #f6f2ee; border: 1px solid #e3d9ce; color: #b9a58f; cursor: default; }
-    button.tint:disabled { background: color-mix(in srgb, var(--accent) 6%, #fff); border-color: color-mix(in srgb, var(--accent) 20%, #fff); color: color-mix(in srgb, var(--accent) 42%, #fff); }
-    /* ניקוי הכל: מחיקה, באדום כמו אייקון המחיקה */
-    button.clr { color: var(--bad); }
-    button.clr:hover { background: #fde3e2; border-color: var(--bad); }
     .addcap { font-size: .9rem; }
-    /* כפתורי האיפוס והניקוי בטלפון: קטנים יותר כדי שיישבו בשורה אחת */
-    /* טלפון אנכי: שלושת כפתורי האיפוס והניקוי תופסים יחד את כל רוחב המסך בשלוש עמודות שוות. בתצוגה אופקית נשארים בגודל הרגיל */
-    @media (max-width: 600px) and (orientation: portrait) {
-      .ctlrow { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; }
-      .ctlrow > span { grid-column: 1 / -1; }
-      .ctlrow > span:empty { display: none; }
-      button.mini { padding: .6em .3em; font-size: 1.05rem; line-height: 1.2; }
-    }
-    @media (max-width: 600px) { #tab-add button.act { padding: .55em .9em; } .addcap { flex-basis: 100%; } }
+    @media (max-width: 600px) { .addcap { flex-basis: 100%; } }
     #edTitle small.hint { display: block; font-size: .72rem; font-weight: normal; color: var(--muted); margin-top: 2px; }
     #boot { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
     #boot[hidden] { display: none; }
     #boot p { margin: 0; font-weight: bold; color: var(--accent-dark); }    #err { color: var(--bad); font-size: .9rem; }
     .req { color: var(--bad); }
-    #viewClose { position: absolute; top: 4px; left: 8px; z-index: 21; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: none; background: rgba(0,0,0,.6); color: #fff; font-size: 1rem; line-height: 1; }
-    #viewClose:hover { background: rgba(0,0,0,.8); }
-    button.dangerbtn { background: var(--bad); color: #fff; border: none; }
-    button.dangerbtn:disabled { background: #d9a5a3; }
+    #viewClose { position: absolute; top: 8px; left: 8px; z-index: 21; }
     #tab-add .fields label { min-height: 2.6em; display: flex; align-items: flex-end; line-height: 1.25; }
     #tab-add .fields label small { display: block; font-size: .72rem; }
     /* בכל שורה השדות מיושרים לתחתית, כך שהתיבות באותו גובה גם כשהכיתוב מעליהן באורך שונה */
@@ -177,35 +151,35 @@
 
   <div id="login" class="panel" hidden>
     <h1 style="font-size:1.4rem">ניהול הזמנות</h1>
-    <div class="row"><input id="tok" type="password" placeholder="סיסמת ניהול" class="grow"><button class="primary" id="enter">כניסה</button></div>
+    <div class="row"><input id="tok" type="password" placeholder="סיסמת ניהול" class="grow"><button class="btn-save" id="enter">כניסה</button></div>
     <p id="err"></p>
   </div>
 
   <div id="main" hidden>
     <nav class="tabs">
-      <button data-tab="contacts" class="on">שליחת הזמנות</button>
+      <button data-tab="contacts" class="btn-save">שליחת הזמנות</button>
       <button data-tab="add">הוספת אנשי קשר</button>
       <button data-tab="shuttles">הסעות</button>
       <button data-tab="text" id="textTab" hidden>נוסחים</button>
-      <button id="refresh" title="רענון" aria-label="רענון">↻</button>
+      <button id="refresh" class="icon-btn" title="רענון" aria-label="רענון">↻</button>
     </nav>
 
     <section id="tab-contacts">
       <div id="help" class="panel">
-        <div class="phead"><b>הוראות</b><button id="helpToggle" type="button" class="fold">הסתר</button></div>
+        <div class="phead"><b>הוראות</b><button id="helpToggle" type="button" class="btn-toggle">הסתר</button></div>
         <div id="helpBody">
           <div class="muted lines" id="tblHint" style="font-size:.76rem;line-height:1.4;text-align:start;margin-top:4px"><span>📌 נעיצת/ביטול נעיצת העמודה הימנית בגלילה אופקית</span><span>תיבת סינון: חיפוש תאים בעמודה המכילים את הטקסט שהוקלד</span><span>↕ מיון (▲ עולה / ▼ יורד)</span><span>⋮ גרירת עמודה (מאפשרת שינוי סדר העמודות)</span><span>לחיצה על תא עם טקסט: עריכה</span><span>כפתור שליחה: <b style="color:#c62828">אדום</b> = עדיין לא נשלחה הזמנה, <b style="color:#187a3c">ירוק</b> = כבר נשלחה (לחיצה נוספת שולחת שוב)</span></div>
           <div id="sendNote" class="note info" style="margin-top:6px">לאחר שליחת הזמנה חשוב לאשר שהיא נשלחה, כדי שצבע כפתור השליחה ישתנה ויראה לכם למי כבר שלחתם</div>
         </div>
       </div>
       <div class="panel statbox">
-        <div class="phead"><b>סיכום</b><button id="statsToggle" type="button" class="fold">הסתר</button></div>
+        <div class="phead"><b>סיכום</b><button id="statsToggle" type="button" class="btn-toggle">הסתר</button></div>
         <div id="statsBody" style="margin-top:6px">
           <div class="stats" id="stats"></div>
           <div class="stats" id="stats2" hidden></div>
         </div>
       </div>
-      <div class="row ctlrow" style="margin-bottom:8px"><button class="mini" id="resetCols">איפוס סדר העמודות</button><button class="mini" id="clearS">איפוס המיון</button><button class="mini" id="clearF">ניקוי המסננים</button><span class="muted" id="shown"></span><span id="colMsg" style="color:var(--bad);font-size:.8rem"></span></div>
+      <div class="btn-row" style="margin-bottom:8px"><button id="resetCols">איפוס סדר העמודות</button><button id="clearS">איפוס המיון</button><button id="clearF">ניקוי המסננים</button><span class="muted" id="shown"></span><span id="colMsg" style="color:var(--bad);font-size:.8rem"></span></div>
       <div id="emptyMsg" class="note warn" hidden style="margin-bottom:8px;text-align:center">על מנת לשלוח הזמנות יש להזין אנשי קשר. לחצו על הכפתור <a href="#" id="emptyAddLink" style="color:inherit;text-decoration:underline">הוספת אנשי קשר</a> שבראש העמוד.</div>
       <div id="noResults" class="muted" hidden style="text-align:center;margin:0 0 8px">אין תוצאות. <a href="#" id="clearLink">ניקוי המסננים</a></div>
       <div class="tablebox"><table id="tbl"><thead></thead><tbody></tbody></table></div>
@@ -213,24 +187,24 @@
 
     <section id="tab-add" hidden>
       <div id="addHelp" class="panel">
-        <div class="phead"><b>הוראות</b><button id="addHelpToggle" type="button" class="fold">הסתר</button></div>
+        <div class="phead"><b>הוראות</b><button id="addHelpToggle" type="button" class="btn-toggle">הסתר</button></div>
         <div id="addHelpBody" class="muted help-text lines"><span>יש למלא את הפרטים וללחוץ על כפתור השמירה.</span><span>להוספת עוד אנשים יש להשתמש בכפתורים שמתחת לטופס.</span></div>
       </div>
       <div class="panel">
         <div id="stageList"></div>
-        <div class="row" style="margin-top:8px"><b class="addcap">הוספת אנשי קשר נוספים:</b><button class="act tint" id="manualBtn" type="button">הקלדה ידנית</button><button class="act tint" id="contactsBtn" hidden>בחירה מאנשי הקשר</button></div>
+        <div class="btn-row" style="margin-top:8px"><b class="addcap">הוספת אנשי קשר נוספים:</b><button class="btn-add" id="manualBtn" type="button">הקלדה ידנית</button><button class="btn-add" id="contactsBtn" hidden>בחירה מאנשי הקשר</button></div>
       </div>
-      <div class="row" style="margin:0 0 10px"><button class="act clr" id="aCancel">ניקוי הכל</button><button class="primary act" id="aSave">שמירה</button><span id="aMsg" style="margin-inline-start:auto"></span></div>
+      <div class="btn-row" style="margin:0 0 10px"><button class="btn-clear" id="aCancel">ניקוי הכל</button><button class="btn-save" id="aSave">שמירה</button><span id="aMsg"></span></div>
     </section>
 
     <section id="tab-shuttles" hidden>
       <div id="shHelp" class="panel">
-        <div class="phead"><b>הוראות</b><button id="shHelpToggle" type="button" class="fold">הסתר</button></div>
+        <div class="phead"><b>הוראות</b><button id="shHelpToggle" type="button" class="btn-toggle">הסתר</button></div>
         <div id="shHelpBody" class="muted help-text">כל ההסעות המוגדרות כאן מופיעות למוזמנים בדף אישור ההזמנה. במידה שהם מעוניינים בהסעה, הם יכולים לבחור אותה ולבקש כמה מקומות לשמור להם בה. ניתן להגביל את מספר המקומות בכל הסעה. במידה שלא נותרו מקומות, ההסעה תסומן כמלאה והמוזמנים יראו אותה אך לא יוכלו לבחור בה. ניתן להשאיר את השדה ריק וכמות הנוסעים לא תוגבל.</div>
       </div>
       <div class="panel">
         <div id="shList"></div>
-        <div class="row" style="margin-top:10px"><button class="act tint" id="shAdd" type="button">הוספת הסעה</button><span id="shMsg" style="flex:1 1 auto"></span><button class="primary act" id="shSave">שמירה</button></div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn-add" id="shAdd" type="button">הוספת הסעה</button><span id="shMsg"></span><button class="btn-save" id="shSave">שמירה</button></div>
       </div>
     </section>
 
@@ -262,14 +236,14 @@
           <div class="col"><div id="tplPrevPage"></div></div>
         </div>
       </div>
-      <div class="row end"><span id="tplMsgOut"></span><button class="primary act" id="tplSave">שמירה</button></div>
+      <div class="btn-row end"><span id="tplMsgOut"></span><button class="btn-save" id="tplSave">שמירה</button></div>
     </section>
   </div>
 </div>
 
 <div id="viewDlg" hidden style="position:fixed;inset:0;z-index:20;background:#fff">
   <div id="viewBox" style="width:100%;height:100%"></div>
-  <button id="viewClose" aria-label="סגירת תצוגה מקדימה" title="סגירה">✕</button>
+  <button class="icon-btn overlay" id="viewClose" aria-label="סגירת תצוגה מקדימה" title="סגירה">✕</button>
 </div>
 
 <div class="overlay" id="editDlg" hidden>
@@ -277,7 +251,7 @@
     <h2 id="edTitle" style="font-size:1.1rem;margin:0 0 10px"></h2>
     <div id="edField"></div>
     <p id="edMsg" class="muted" style="min-height:1.5em"></p>
-    <div class="row end"><button id="edCancel">ביטול</button><button class="primary" id="edSave">שמירה</button></div>
+    <div class="btn-row end"><button id="edCancel">ביטול</button><button class="btn-save" id="edSave">שמירה</button></div>
   </div>
 </div>
 
@@ -287,7 +261,7 @@
     <p id="delFacts" style="margin:0 0 8px"></p>
     <p id="delInfo" class="box-bad"></p>
     <p id="delMsg" style="min-height:1.5em;margin:0 0 6px;color:var(--bad);font-weight:bold"></p>
-    <div class="row end"><button class="primary" id="delCancel">ביטול</button><button id="delOk" class="dangerbtn">מחיקה</button></div>
+    <div class="btn-row end"><button id="delCancel">ביטול</button><button id="delOk" class="btn-danger">מחיקה</button></div>
   </div>
 </div>
 
@@ -295,15 +269,15 @@
   <div class="modal start">
     <h2 class="dlg"><span class="dlg-ic" aria-hidden="true">⚠</span><span id="discardText"></span></h2>
     <p id="discardInfo" class="box-bad"></p>
-    <div class="row end"><button class="primary" id="discardCancel">ביטול</button><button id="discardOk" class="dangerbtn">מחיקה</button></div>
+    <div class="btn-row end"><button id="discardCancel">ביטול</button><button id="discardOk" class="btn-danger">מחיקה</button></div>
   </div>
 </div>
 
 <div class="overlay" id="confirm" hidden>
   <div class="modal">
     <p id="confirmText"></p>
-    <div class="row center">
-      <button class="primary" id="yes">כן, שלחתי</button>
+    <div class="btn-row center">
+      <button class="btn-save" id="yes">כן, שלחתי</button>
       <button id="no">לא שלחתי</button>
     </div>
   </div>
@@ -479,7 +453,7 @@
 
   // ---------- לשוניות ----------
   document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => {
-    document.querySelectorAll('.tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.tabs [data-tab]').forEach(x => x.classList.toggle('btn-save', x === b));
     ['contacts', 'add', 'shuttles', 'text'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab);
     if (b.dataset.tab === 'contacts') fitTable();
     if (b.dataset.tab === 'text') textPreview();
@@ -762,7 +736,7 @@
       return td;
     }
     if (c.type === 'action') {
-      td.innerHTML = '<button class="wa' + (g.sent ? '' : ' new') + '">' + (g.sent ? 'שלח שוב' : 'שלח') + '</button>';
+      td.innerHTML = sendBtnHtml(!!g.sent);
       td.firstChild.onclick = () => send(g);
       return td;
     }
@@ -801,7 +775,7 @@
     $('#edField').append(input);
     if (c.type === 'time') {
       const clr = document.createElement('button');
-      clr.textContent = 'ניקוי התא'; clr.style.marginTop = '8px';
+      clr.className = 'btn-clear'; clr.textContent = 'ניקוי התא'; clr.style.marginTop = '8px';
       clr.onclick = () => { input.value = ''; msg('התא ינוקה אחרי לחיצה על שמירה'); };
       $('#edField').append(clr);
     }
@@ -998,7 +972,7 @@
     return new Promise(res => {
       $('#discardText').textContent = 'אזהרה:'; $('#discardInfo').textContent = info;
       $('#discardOk').textContent = opts.ok || 'מחיקה';
-      $('#discardOk').className = opts.cancel === false ? 'primary' : 'dangerbtn';
+      $('#discardOk').className = opts.cancel === false ? 'btn-save' : 'btn-danger';
       $('#discardCancel').hidden = opts.cancel === false;
       warnResolve = res; $('#discardDlg').hidden = false;
     });

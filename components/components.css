@@ -1,27 +1,63 @@
 /* רכיבים משותפים לדף ההזמנה ולדף הניהול. נטען מ-style.css.
    כל רכיב מוגדר כאן פעם אחת, והקוד שמייצר את ה-HTML שלו נמצא ב-common.js. */
 
-/* שדה מספר עם כפתורי + ו- (stepper). הגרסה .sm קטנה יותר, לשימוש בתוך שורות */
+/* שדה מספר עם כפתורי + ו- (stepper). כפתורי + ו- הם כפתורי אייקון: אותו גובה, מסגרת ועיגול כמו כפתור רגיל, והצבע (אדום/ירוק) הוא ההבדל היחיד.
+   הגרסה .sm רק בלי שוליים, לשימוש בתוך שורות */
 .stepper { display: flex; justify-content: center; align-items: center; gap: 6px; margin: .5em 0 1em; }
 .stepper label { margin: 0 0 0 6px; white-space: nowrap; }
-.stepper button, .stepper input { height: clamp(40px, 5.5vh, 58px); }
-.stepper button { width: clamp(40px, 5.5vh, 58px); padding: 0; font-size: 1.3em; font-family: monospace; background: transparent; transition: background-color .2s, color .2s; }
-.stepper input { width: clamp(70px, 11vh, 118px); text-align: center; padding-inline: 0; appearance: textfield; -moz-appearance: textfield; }
+.stepper button, .stepper input { height: 39px; }
+.stepper button { width: 49px; padding: 0; font-size: 1.3em; line-height: 1; font-family: monospace; }
+.stepper input { width: 4.5em; text-align: center; padding-inline: 0; appearance: textfield; -moz-appearance: textfield; }
 .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.stepper .dec { border: 1px solid #ff4d4d; color: #ff4d4d; }
-.stepper .dec:hover, .stepper .dec:active { background: #ff4d4d; color: #fff; }
-.stepper .inc { border: 1px solid #28a745; color: #28a745; }
-.stepper .inc:hover, .stepper .inc:active { background: #28a745; color: #fff; }
 .stepper.sm { margin: 0; gap: 4px; }
-.stepper.sm button, .stepper.sm input { height: 36px; }
-.stepper.sm button { width: 36px; font-size: 1.15em; }
-.stepper.sm input { width: 4.5em; }
 .stepper[hidden] { display: none; }
 
-/* כפתור אייקון (מחיקה, צפיה). הווריאנטים: danger (אדום) ו-info (כחול) */
-.icon-btn { background: #fff; border: 1px solid var(--line); padding: .4em .8em; line-height: 0; }
+/* כפתור אייקון (מחיקה, צפיה, + ו-). הווריאנטים: danger (אדום), ok (ירוק), info (כחול) */
+.icon-btn { background: #fff; border: 1px solid var(--line); padding: .4em .8em; line-height: 0; min-height: 39px; } /* אותו גובה כמו כפתור רגיל */
 .icon-btn svg { vertical-align: middle; }
 .icon-btn.danger { color: var(--bad); }
-.icon-btn.danger:hover { background: #fde3e2; border-color: var(--bad); }
+.icon-btn.danger:hover, .icon-btn.danger:active { background: #fde3e2; border-color: var(--bad); }
+.icon-btn.ok { color: var(--ok); }
+.icon-btn.ok:hover, .icon-btn.ok:active { background: #e3f5e8; border-color: var(--ok); }
 .icon-btn.info { color: var(--accent); }
 .icon-btn.info:hover { background: #e3f1fb; border-color: var(--accent); }
+
+/* סוגי כפתורים לפי תפקיד. כולם יורשים את הכפתור הרגיל (גודל, גובה, פינות, ריפוד מ-style.css) ומוסיפים רק את הצבע או הייחוד שלהם.
+   כל כפתורי אותו תפקיד נראים זהים בכל מקום */
+/* שמירה / אישור / כניסה */
+button.btn-save { background: var(--accent); color: #fff; border-color: transparent; transition: background-color .4s; }
+button.btn-save:hover:not(:disabled) { background: var(--accent-dark); }
+/* הוספה: גוון הערכה, מובחן משדות הטקסט הלבנים. כשנעול: אותו גוון, חיוור יותר */
+button.btn-add { background: #eee7df; border-color: #d3c3b2; color: var(--accent-dark); font-weight: bold; }
+button.btn-add { background: color-mix(in srgb, var(--accent) 14%, #fff); border-color: color-mix(in srgb, var(--accent) 38%, #fff); }
+button.btn-add:hover { background: color-mix(in srgb, var(--accent) 24%, #fff); }
+button.btn-add:disabled { background: #f6f2ee; border: 1px solid #e3d9ce; color: #b9a58f; cursor: default; }
+button.btn-add:disabled { background: color-mix(in srgb, var(--accent) 6%, #fff); border-color: color-mix(in srgb, var(--accent) 20%, #fff); color: color-mix(in srgb, var(--accent) 42%, #fff); }
+/* ניקוי: טקסט אדום כמו אייקון המחיקה */
+button.btn-clear { color: var(--bad); }
+button.btn-clear:hover { background: #fde3e2; border-color: var(--bad); }
+/* אדום מלא: מחיקה (אישור בדיאלוג), וגם "שלח" כשההזמנה עוד לא נשלחה */
+button.btn-danger { background: var(--bad); color: #fff; border-color: transparent; }
+button.btn-danger:disabled { background: #d9a5a3; }
+/* ירוק מלא: "שלח שוב" כשההזמנה כבר נשלחה (ירוק כהה מעט מהירוק של וואטסאפ, כדי שהטקסט הלבן יהיה קריא) */
+button.btn-ok { background: var(--ok); color: #fff; border-color: transparent; }
+/* כפתור טקסט עם אייקון: האייקון (iconSvg) לפני הכיתוב */
+button.btn-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: .4em; }
+button.btn-with-icon svg { flex: none; }
+/* הצג/הסתר: קטן */
+button.btn-toggle { padding: .1em .8em; font-size: .8rem; }
+
+/* סגירה מעל תמונה (מפה, תצוגה מקדימה): עיגול בהיר עם ✕ וצל, קריא על רקע כהה ובהיר. וריאנט של כפתור אייקון. המיקום נקבע במקום השימוש */
+button.icon-btn.overlay { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, .92); color: #222; font-size: 1.2rem; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+
+/* שורת כפתורים: כשיש בה 2 כפתורים או יותר, בטלפון כל כפתור מקבל חלק שווה מהשורה (הטקסט יורד שורה אם צריך), ובמסך רחב (מעל 600px) לכל כפתור יש רוחב מקסימלי כדי שלא יימתח. כפתור בודד נשאר ברוחב טבעי.
+   הודעות (span) יורדות לשורה משלהן מתחת לכפתורים */
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.btn-row > button { flex: 0 0 auto; min-width: 6em; } /* כפתור בודד: רוחב טבעי, לא נמתח */
+/* שורה עם 2 כפתורים או יותר (גלויים): כולם חולקים את השורה שווה בשווה. במסך רחב (מעל 600px) יש רוחב מקסימלי */
+.btn-row:has(> button:not([hidden]) ~ button:not([hidden])) > button { flex: 1 1 0; min-width: 0; }
+@media (min-width: 601px) { .btn-row:has(> button:not([hidden]) ~ button:not([hidden])) > button { max-width: 12em; } }
+.btn-row > span { flex: 1 1 100%; order: 2; }
+.btn-row > span:empty { display: none; }
+.btn-row.end { justify-content: flex-end; }
+.btn-row.center { justify-content: center; }
