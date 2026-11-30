@@ -85,6 +85,8 @@
     .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
     .fields input, .fields select { width: 100%; }
     .fields label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
+    .shf label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
+    .shf input { width: 100%; }
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 9; }
     .modal { background: #fff; border-radius: 14px; padding: 18px; width: min(90vw, 380px); text-align: center; }
     [hidden] { display: none !important; }
@@ -205,9 +207,11 @@
     </section>
 
     <section id="tab-shuttles" hidden>
+      <div id="shHelp" class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:.9rem">הוראות</b><button id="shHelpToggle" type="button" style="padding:.1em .8em;font-size:.8rem">הסתר</button></div>
+        <div id="shHelpBody" class="muted" style="font-size:.85rem;line-height:1.5;margin-top:4px">כל ההסעות המוגדרות כאן מופיעות למוזמנים בדף אישור ההזמנה. במידה שהם מעוניינים בהסעה, הם יכולים לבחור אותה ולבקש כמה מקומות לשמור להם בה. ניתן להגביל את מספר המקומות בכל הסעה. במידה שלא נותרו מקומות, ההסעה תסומן כמלאה והמוזמנים יראו אותה אך לא יוכלו לבחור בה. ניתן להשאיר את השדה ריק וכמות הנוסעים לא תוגבל.</div>
+      </div>
       <div class="panel">
-        <h2 class="sech">הסעות</h2>
-        <p class="muted" style="font-size:.85rem;margin:0 0 10px">כל ההסעות המוגדרות כאן מופיעות למוזמנים בדף אישור ההזמנה.<br>במידה שהם מעוניינים בהסעה, הם יכולים לבחור אותה ולהגדיר כמה מקומות לשמור להם בה.<br>ניתן להגביל את מספר המקומות בכל הסעה. במידה שלא נותרו מקומות, ההסעה תסומן כמלאה והמוזמנים לא יוכלו לבחור בה. להסעה ללא הגבלה משאירים את השדה ריק.</p>
         <div id="shList"></div>
         <div class="row" style="margin-top:10px"><button id="shAdd">הוספת הסעה</button><span id="shMsg" style="flex:1 1 auto"></span><button class="primary act" id="shSave">שמירה</button></div>
       </div>
@@ -407,8 +411,9 @@
   }
   function drawShuttles() {
     $('#shList').innerHTML = shRows.length ? shRows.map((r, i) =>
-      '<div class="row" style="margin-bottom:8px"><input class="grow shn" data-i="' + i + '" maxlength="40" placeholder="שם ההסעה, למשל: מתל אביב" aria-label="שם ההסעה" value="' + esc(r.name) + '">' +
-      '<input class="shc" data-i="' + i + '" type="number" min="1" max="500" inputmode="numeric" style="width:9.5em" placeholder="מספר המקומות" aria-label="מספר מקומות מרבי" value="' + esc(String(r.cap)) + '">' +
+      '<div class="row" style="margin-bottom:8px;align-items:flex-end">' +
+      '<div class="shf" style="flex:1 1 14em"><label for="shn' + i + '">שם ההסעה</label><input id="shn' + i + '" class="shn" data-i="' + i + '" maxlength="40" placeholder="לדוגמה: מתל אביב לירושלים" value="' + esc(r.name) + '"></div>' +
+      '<div class="shf" style="flex:0 1 12em"><label for="shc' + i + '">מספר המקומות</label><input id="shc' + i + '" class="shc" data-i="' + i + '" type="number" min="1" max="500" inputmode="numeric" placeholder="ריק = ללא הגבלה" value="' + esc(String(r.cap)) + '"></div>' +
       '<button class="shd" data-i="' + i + '" aria-label="מחיקת ההסעה" title="מחיקת ההסעה">✕</button></div>').join('') : '<p class="muted">לא הוגדרו הסעות.</p>';
     document.querySelectorAll('#shList .shn').forEach(el => el.oninput = () => { shRows[el.dataset.i].name = el.value; });
     document.querySelectorAll('#shList .shc').forEach(el => el.oninput = () => { shRows[el.dataset.i].cap = el.value; });
@@ -638,6 +643,7 @@
   foldable('#helpToggle', '#helpBody', 'adminHelpHidden');
   foldable('#statsToggle', '#statsBody', 'adminStatsHidden');
   foldable('#addHelpToggle', '#addHelpBody', 'adminAddHelpHidden');
+  foldable('#shHelpToggle', '#shHelpBody', 'adminShuttlesHelpHidden');
   $('#resetCols').onclick = () => { colPrefs.p = true; saveCols(COLS_ALL.map(c => c.k)); };
   $('#clearF').onclick = () => { filt = {}; buildHead(); renderBody(); };
   $('#clearS').onclick = () => { sort = NO_SORT(); buildHead(); renderBody(); };
