@@ -14,8 +14,6 @@
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0; z-index: 6; }
     .tabs button { flex: 1; }
-    /* כפתור הרענון: ריבוע בגובה שורת הלשוניות, עם האייקון במרכז */
-    .tabs #refresh { flex: 0 0 auto; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; line-height: 1; } /* הגובה נמתח עם שאר הכפתורים, והרוחב נקבע בקוד כך שיהיה ריבוע */
     /* חמש הכותרות תמיד בשורה אחת: הטקסט קטן עם רוחב המסך ואינו עובר שורה */
     .stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; text-align: center; font-size: clamp(.45rem, 2.3vw, .9rem); white-space: nowrap; padding-inline: 4px; }
     .stats > div { min-width: 0; }
@@ -161,7 +159,7 @@
       <button data-tab="add">הוספת אנשי קשר</button>
       <button data-tab="shuttles">הסעות</button>
       <button data-tab="text" id="textTab" hidden>נוסחים</button>
-      <button id="refresh" class="icon-btn" title="רענון" aria-label="רענון">↻</button>
+      <button id="refresh">רענון</button>
     </nav>
 
     <section id="tab-contacts">
@@ -179,9 +177,9 @@
           <div class="stats" id="stats2" hidden></div>
         </div>
       </div>
-      <div class="btn-row" style="margin-bottom:8px"><button id="resetCols">איפוס סדר העמודות</button><button id="clearS">איפוס המיון</button><button id="clearF">ניקוי המסננים</button><span class="muted" id="shown"></span><span id="colMsg" style="color:var(--bad);font-size:.8rem"></span></div>
+      <div class="btn-row" style="margin-bottom:8px"><button id="resetCols">איפוס סדר העמודות</button><button id="clearS">איפוס המיון</button><button id="clearF">ניקוי הסינונים</button><span class="muted" id="shown"></span><span id="colMsg" style="color:var(--bad);font-size:.8rem"></span></div>
       <div id="emptyMsg" class="note warn" hidden style="margin-bottom:8px;text-align:center">על מנת לשלוח הזמנות יש להזין אנשי קשר. לחצו על הכפתור <a href="#" id="emptyAddLink" style="color:inherit;text-decoration:underline">הוספת אנשי קשר</a> שבראש העמוד.</div>
-      <div id="noResults" class="muted" hidden style="text-align:center;margin:0 0 8px">אין תוצאות. <a href="#" id="clearLink">ניקוי המסננים</a></div>
+      <div id="noResults" class="muted" hidden style="text-align:center;margin:0 0 8px">אין תוצאות. <a href="#" id="clearLink">ניקוי הסינונים</a></div>
       <div class="tablebox"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     </section>
 
@@ -635,12 +633,6 @@
   // הקישור בהודעת "אין אנשי קשר" פותח את לשונית ההוספה
   $('#clearLink').onclick = e => { e.preventDefault(); $('#clearF').click(); };
   $('#emptyAddLink').onclick = e => { e.preventDefault(); document.querySelector('[data-tab="add"]').click(); };
-  // כפתור הרענון תמיד ריבוע: הגובה נמתח עם הלשוניות (כשהן יורדות לכמה שורות), והרוחב נקבע להיות שווה לו
-  (function () {
-    const tab = document.querySelector('.tabs button:not(#refresh)'), r = $('#refresh');
-    const fit = () => { const h = Math.min(Math.round(tab.getBoundingClientRect().height), 96); if (h > 0) { r.style.flexBasis = h + 'px'; r.style.width = h + 'px'; } };
-    if (window.ResizeObserver) new ResizeObserver(fit).observe(tab); window.addEventListener('resize', fit); fit();
-  })();
   foldable('#helpToggle', '#helpBody', 'adminHelpHidden');
   foldable('#statsToggle', '#statsBody', 'adminStatsHidden');
   foldable('#addHelpToggle', '#addHelpBody', 'adminAddHelpHidden');
