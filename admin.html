@@ -411,9 +411,9 @@
   }
   function drawShuttles() {
     $('#shList').innerHTML = shRows.length ? shRows.map((r, i) =>
-      '<div class="row" style="margin-bottom:8px;align-items:flex-end">' +
-      '<div class="shf" style="flex:1 1 14em"><label for="shn' + i + '">שם ההסעה</label><input id="shn' + i + '" class="shn" data-i="' + i + '" maxlength="40" placeholder="לדוגמה: מתל אביב לירושלים" value="' + esc(r.name) + '"></div>' +
-      '<div class="shf" style="flex:0 1 12em"><label for="shc' + i + '">מספר המקומות</label><input id="shc' + i + '" class="shc" data-i="' + i + '" type="number" min="1" max="500" inputmode="numeric" placeholder="ריק = ללא הגבלה" value="' + esc(String(r.cap)) + '"></div>' +
+      '<div class="row" style="margin-bottom:8px;align-items:flex-end;flex-wrap:nowrap">' +
+      '<div class="shf" style="flex:1 1 0;min-width:0"><label for="shn' + i + '">שם ההסעה</label><input id="shn' + i + '" class="shn" data-i="' + i + '" maxlength="40" placeholder="לדוגמה: מתל אביב לירושלים" value="' + esc(r.name) + '"></div>' +
+      '<div class="shf" style="flex:0 0 11em"><label for="shc' + i + '">מספר המקומות</label><input id="shc' + i + '" class="shc" data-i="' + i + '" type="number" min="1" max="500" inputmode="numeric" placeholder="ריק = ללא הגבלה" value="' + esc(String(r.cap)) + '"></div>' +
       '<button class="shd" data-i="' + i + '" aria-label="מחיקת ההסעה" title="מחיקת ההסעה">✕</button></div>').join('') : '<p class="muted">לא הוגדרו הסעות.</p>';
     document.querySelectorAll('#shList .shn').forEach(el => el.oninput = () => { shRows[el.dataset.i].name = el.value; });
     document.querySelectorAll('#shList .shc').forEach(el => el.oninput = () => { shRows[el.dataset.i].cap = el.value; });
