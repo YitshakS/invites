@@ -5,8 +5,8 @@
   --bg: #eaf3fb;
   --card: rgba(255, 255, 255, 0.68);
   --ink: #2b3a4a;
-  --accent: #2f6fa3;
-  --accent-dark: #245580;
+  --accent: #7a5a3c; /* צבע ראשי אחד לכל האירועים. לא נקבע בהגדרות האירוע */
+  --accent-dark: #573f29;
   --muted: #6b7a8a;
   --line: #d3dee9;
   --ok: #28a745;

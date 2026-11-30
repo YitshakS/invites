@@ -24,6 +24,8 @@
 
 /* סוגי כפתורים לפי תפקיד. כולם יורשים את הכפתור הרגיל (גודל, גובה, פינות, ריפוד מ-style.css) ומוסיפים רק את הצבע או הייחוד שלהם.
    כל כפתורי אותו תפקיד נראים זהים בכל מקום */
+/* ביטול / לא: הכפתור הרגיל (לבן עם מסגרת), בשם תפקיד כדי שכל הביטולים יישארו זהים */
+button.btn-cancel { background: #fff; color: var(--ink); }
 /* שמירה / אישור / כניסה */
 button.btn-save { background: var(--accent); color: #fff; border-color: transparent; transition: background-color .4s; }
 button.btn-save:hover:not(:disabled) { background: var(--accent-dark); }

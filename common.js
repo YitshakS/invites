@@ -36,8 +36,6 @@ async function loadEvent() {
 
 function applyTheme(t) {
   const r = document.documentElement.style;
-  if (t.accent) r.setProperty('--accent', t.accent);
-  if (t.accentDark) r.setProperty('--accent-dark', t.accentDark);
   if (t.bg) r.setProperty('--bg', t.bg);
   r.setProperty('--bg-img', t.bgImage ? 'url("' + EVENT_DIR + t.bgImage + '")' : 'none');
   const d = document.getElementById('decor');

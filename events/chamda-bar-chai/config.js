@@ -13,8 +13,6 @@ window.CONFIG = {
   },
 
   theme: {
-    accent: '#7a5a3c',
-    accentDark: '#573f29',
     bg: '#f4f0e8',
     bgImage: '',
     mapImage: '',

@@ -14,8 +14,6 @@ window.CONFIG = {
   },
 
   theme: {
-    accent: '#2f6fa3',
-    accentDark: '#245580',
     bg: '#eaf3fb',
     bgImage: 'img/sky.webp',
     mapImage: 'img/map.jpg', // מפת הגעה (ריק = בלי מפה)
