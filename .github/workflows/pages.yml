@@ -36,6 +36,9 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html invite.js common.js style.css admin.html events components _site/
+          # גרסה בכתובות הקבצים (?v=dev -> ?v=<קומיט>), כדי שאחרי כל פריסה הדפדפן יוריד קבצים עדכניים ולא יערבב גרסאות ממטמון
+          V=${GITHUB_SHA::8}
+          grep -rlZF '?v=dev' _site | xargs -0 -r sed -i "s/?v=dev/?v=$V/g"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

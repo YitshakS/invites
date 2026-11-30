@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
-@import url('components/components.css'); /* רכיבים משותפים: stepper ועוד */
+@import url('components/components.css?v=dev'); /* רכיבים משותפים: stepper ועוד */
 
 :root {
   --bg: #eaf3fb;

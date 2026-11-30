@@ -34,7 +34,7 @@ function page({ rel, title, description, image }) {
   <meta property="og:title" content="${attr(title)}">
   <meta property="og:description" content="${attr(description)}">
 ${img}  <meta property="og:locale" content="he_IL">
-  <link rel="stylesheet" href="${rel}style.css">
+  <link rel="stylesheet" href="${rel}style.css?v=dev">
 </head>
 <body>
   <!-- קובץ זה נוצר אוטומטית על ידי tools/build-event.mjs. אין לערוך אותו ידנית -->
@@ -47,8 +47,8 @@ ${img}  <meta property="og:locale" content="he_IL">
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="${rel}common.js"></script>
-  <script src="${rel}invite.js"></script>
+  <script src="${rel}common.js?v=dev"></script>
+  <script src="${rel}invite.js?v=dev"></script>
 </body>
 </html>
 `;
