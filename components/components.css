@@ -1,0 +1,19 @@
+/* רכיבים משותפים לדף ההזמנה ולדף הניהול. נטען מ-style.css.
+   כל רכיב מוגדר כאן פעם אחת, והקוד שמייצר את ה-HTML שלו נמצא ב-common.js. */
+
+/* שדה מספר עם כפתורי + ו- (stepper). הגרסה .sm קטנה יותר, לשימוש בתוך שורות */
+.stepper { display: flex; justify-content: center; align-items: center; gap: 6px; margin: .5em 0 1em; }
+.stepper label { margin: 0 0 0 6px; white-space: nowrap; }
+.stepper button, .stepper input { height: clamp(40px, 5.5vh, 58px); }
+.stepper button { width: clamp(40px, 5.5vh, 58px); padding: 0; font-size: 1.3em; font-family: monospace; background: transparent; transition: background-color .2s, color .2s; }
+.stepper input { width: clamp(70px, 11vh, 118px); text-align: center; padding-inline: 0; appearance: textfield; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper .dec { border: 1px solid #ff4d4d; color: #ff4d4d; }
+.stepper .dec:hover, .stepper .dec:active { background: #ff4d4d; color: #fff; }
+.stepper .inc { border: 1px solid #28a745; color: #28a745; }
+.stepper .inc:hover, .stepper .inc:active { background: #28a745; color: #fff; }
+.stepper.sm { margin: 0; gap: 4px; }
+.stepper.sm button, .stepper.sm input { height: 36px; }
+.stepper.sm button { width: 36px; font-size: 1.15em; }
+.stepper.sm input { width: 4.5em; }
+.stepper[hidden] { display: none; }

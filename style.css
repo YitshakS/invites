@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
+@import url('components/components.css'); /* רכיבים משותפים: stepper ועוד */
 
 :root {
   --bg: #eaf3fb;
@@ -70,16 +71,6 @@ input, select { border: 1px solid var(--line); border-radius: 10px; padding: .4e
 .mapbox .map { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
 .mapbox .muted { display: block; font-size: .8rem; margin-bottom: 4px; }
 
-.stepper { display: flex; justify-content: center; align-items: center; gap: 6px; margin: .5em 0 1em; }
-.stepper label { margin: 0 0 0 6px; white-space: nowrap; }
-.stepper button, .stepper input { height: clamp(40px, 5.5vh, 58px); }
-.stepper button { width: clamp(40px, 5.5vh, 58px); padding: 0; font-size: 1.3em; font-family: monospace; background: transparent; transition: background-color .2s, color .2s; }
-.stepper input { width: clamp(70px, 11vh, 118px); text-align: center; padding-inline: 0; appearance: textfield; -moz-appearance: textfield; }
-.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-#minus { border: 1px solid #ff4d4d; color: #ff4d4d; }
-#minus:hover, #minus:active { background: #ff4d4d; color: #fff; }
-#plus { border: 1px solid #28a745; color: #28a745; }
-#plus:hover, #plus:active { background: #28a745; color: #fff; }
 .loading { padding: 1.5em 0; }
 .loading p { margin: .5em 0 0; }
 .spin { display: inline-block; width: 28px; height: 28px; border: 3px solid #cfe0ee; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: middle; }
@@ -115,4 +106,3 @@ input, select { border: 1px solid var(--line); border-radius: 10px; padding: .4e
 .tr label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .tr .trn { display: flex; align-items: center; justify-content: center; gap: 8px; flex-basis: 100%; }
 .tr .trn[hidden] { display: none; }
-.tr .trn input { width: 4.5em; height: 36px; text-align: center; padding-inline: 0; }

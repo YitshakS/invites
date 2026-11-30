@@ -187,3 +187,24 @@ function mockApi(action, d) {
   save();
   return Promise.resolve(out);
 }
+
+// ---------- רכיבים משותפים (העיצוב שלהם ב-components/components.css) ----------
+// שדה מספר עם כפתורי + ו- (stepper).
+// o: id, label (כיתוב גלוי, לא חובה), name (שם נגיש לשדה וכפתוריו כשאין כיתוב גלוי), min, max, value, cls (למשל sm), hidden (מוסתר), attrs (מאפיינים נוספים לשדה)
+function stepperHtml(o) {
+  const nm = esc(o.name || o.label || ''), min = o.min == null ? 0 : o.min, max = o.max == null ? '' : o.max;
+  return '<div class="stepper' + (o.cls ? ' ' + o.cls : '') + '"' + (o.hidden ? ' hidden' : '') + '>' +
+    (o.label ? '<label for="' + o.id + '">' + esc(o.label) + '</label>' : '') +
+    '<button type="button" class="dec" data-step="-1" aria-label="הפחת' + (nm ? ' ' + nm : '') + '">-</button>' +
+    '<input type="number" id="' + o.id + '" min="' + min + '" max="' + max + '" inputmode="numeric"' + (o.label ? '' : ' aria-label="' + nm + '"') + (o.attrs ? ' ' + o.attrs : '') + ' value="' + esc(String(o.value == null ? '' : o.value)) + '">' +
+    '<button type="button" class="inc" data-step="1" aria-label="הוסף' + (nm ? ' ' + nm : '') + '">+</button></div>';
+}
+// לחיצה על + או - משנה את השדה שלידם בין min ל-max (נקראים מהשדה בזמן הלחיצה, כך שגם max שמשתנה בקוד נשמר) ומפעילה את אירוע input שלו
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.stepper [data-step]');
+  if (!b) return;
+  const inp = b.parentNode.querySelector('input');
+  const min = inp.min === '' ? 0 : Number(inp.min), max = inp.max === '' ? Infinity : Number(inp.max);
+  inp.value = Math.min(max, Math.max(min, (Number(inp.value) || 0) + Number(b.dataset.step)));
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+});

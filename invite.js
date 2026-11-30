@@ -39,15 +39,13 @@ function render(g) {
     (PREVIEW ? '<div class="banner"><b>תצוגה מקדימה בלבד!</b> הצפיה בהזמנה ואישור כמות המשתתפים אינם נשמרים במאגר הנתונים</div>' : '') +
     pageHtml(tplOverride != null ? (tplOverride || DEFAULT_PAGE) : (CONFIG.pageTemplate || g.pageTemplate || DEFAULT_PAGE), guestVars(g)) +
     '<p class="ask">על מנת שנוכל להיערך נשמח ' + w.confirm + '</p>' +
-    '<div class="stepper"><label for="count">כמות המשתתפים</label><button type="button" id="minus" aria-label="הפחת">-</button>' +
-    '<input type="number" id="count" min="0" max="50" inputmode="numeric" value="' + (g.count == null ? '' : g.count) + '">' +
-    '<button type="button" id="plus" aria-label="הוסף">+</button></div>' +
+    stepperHtml({ id: 'count', label: 'כמות המשתתפים', min: 0, max: 50, value: g.count == null ? '' : g.count }) +
     (shuttles.length ? '<div class="tr" id="trBox" hidden><span>מעוניינים בהסעה?</span>' +
       '<label><input type="radio" name="tr" value="כן"' + (shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> כן</label>' +
       '<label><input type="radio" name="tr" value="לא"' + (answered && !shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> לא</label>' +
       '<div class="trl" id="trL" hidden>' + shuttles.map((s, i) =>
         '<div class="trs"><label><input type="checkbox" class="trc" data-i="' + i + '"' + (mineN(s) > 0 ? ' checked' : '') + (s.left === 0 ? ' disabled' : '') + '> ' + esc(s.name) + (s.left === 0 ? ' (מלאה)' : '') + '</label>' +
-        '<span class="trn" hidden><input type="number" class="trq" data-i="' + i + '" min="1" inputmode="numeric" aria-label="מספר נוסעים ב' + esc(s.name) + '" value="' + (mineN(s) > 0 ? mineN(s) : '') + '"> נוסעים</span></div>').join('') +
+        '<span class="trn" hidden>' + stepperHtml({ id: 'trq' + i, name: 'מספר נוסעים ב' + s.name, min: 1, value: mineN(s) > 0 ? mineN(s) : '', cls: 'sm', attrs: 'class="trq" data-i="' + i + '"' }) + ' נוסעים</span></div>').join('') +
       '</div></div>' : '') +
     '<button type="button" class="primary" id="ok" disabled>אישור</button>' +
     '<p id="msg"></p>' +
@@ -139,7 +137,7 @@ function render(g) {
     trBox.hidden = !(n > 0);
     trL.hidden = !(n > 0 && trYes());
     shuttles.forEach((s, i) => {
-      trQty[i].parentNode.hidden = !(n > 0 && trYes() && trChk[i].checked);
+      trQty[i].closest('.trn').hidden = !(n > 0 && trYes() && trChk[i].checked);
       if (n > 0 && trYes() && trChk[i].checked) {
         trQty[i].max = trMax(s, n);
         if (trQty[i].value === '' || Number(trQty[i].value) > trMax(s, n)) trQty[i].value = trMax(s, n);
@@ -168,8 +166,6 @@ function render(g) {
   trChk.forEach(c => c.addEventListener('change', check));
   trQty.forEach(q => q.addEventListener('input', check));
   syncTr(Number(count.value));
-  document.getElementById('minus').onclick = () => { count.value = Math.max(0, (Number(count.value) || 0) - 1); check(); };
-  document.getElementById('plus').onclick = () => { count.value = Math.min(50, (Number(count.value) || 0) + 1); check(); };
 
   if (!PREVIEW) ok.onclick = async () => {
     const v = Number(count.value);

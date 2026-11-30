@@ -104,8 +104,12 @@
 
     .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
     /* רכיב: שדה עם לייבל גלוי מעליו. .field בודד (הסעות), .fields רשת של שדות (הוספת אנשי קשר) */
-    .fields input, .fields select, .field input { width: 100%; }
-    .fields label, .field label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
+    .fields input, .fields select, .field > input { width: 100%; }
+    .fields label, .field label, .field .lbl { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
+    .field label.chk { font-size: 1rem; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .shrow { margin-bottom: 14px; }
+    .shrow .shname { flex-wrap: nowrap; align-items: flex-end; margin-bottom: 6px; }
+    .shrow .shname .field { flex: 1 1 0; min-width: 0; }
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 9; }
     .modal { background: #fff; border-radius: 14px; padding: 18px; width: min(90vw, 380px); text-align: center; }
     [hidden] { display: none !important; }
@@ -425,17 +429,26 @@
   // הרשימה נשמרת בגיליון (לשונית "הגדרות"). לכל הסעה עמודה בגיליון וגם עמודה בטבלה. prev = השם הקודם, כדי ששינוי שם ישנה גם את הכותרת בגיליון
   let shRows = [];
   function fillShuttles() {
-    shRows = shuttleDefs.map(s => ({ name: s.name, cap: s.cap || '', prev: s.name }));
+    shRows = shuttleDefs.map(s => ({ name: s.name, limited: !!s.cap, cap: s.cap ? String(s.cap) : '', prev: s.name }));
     drawShuttles();
   }
   function drawShuttles() {
     $('#shList').innerHTML = shRows.length ? shRows.map((r, i) =>
-      '<div class="row" style="margin-bottom:8px;align-items:flex-end;flex-wrap:nowrap">' +
-      '<div class="field" style="flex:1 1 0;min-width:0"><label for="shn' + i + '">שם ההסעה</label><input id="shn' + i + '" class="shn" data-i="' + i + '" maxlength="40" placeholder="לדוגמה: מתל אביב לירושלים" value="' + esc(r.name) + '"></div>' +
-      '<div class="field" style="flex:0 0 11em"><label for="shc' + i + '">מספר המקומות</label><input id="shc' + i + '" class="shc" data-i="' + i + '" type="number" min="1" max="500" inputmode="numeric" placeholder="ריק = ללא הגבלה" value="' + esc(String(r.cap)) + '"></div>' +
-      '<button class="shd" data-i="' + i + '" aria-label="מחיקת ההסעה" title="מחיקת ההסעה">✕</button></div>').join('') : '<p class="muted">לא הוגדרו הסעות.</p>';
+      '<div class="shrow">' +
+      '<div class="row shname"><div class="field"><label for="shn' + i + '">שם ההסעה</label><input id="shn' + i + '" class="shn" data-i="' + i + '" maxlength="40" placeholder="לדוגמה: מתל אביב לירושלים" value="' + esc(r.name) + '"></div>' +
+      '<button class="shd" data-i="' + i + '" aria-label="מחיקת ההסעה" title="מחיקת ההסעה">✕</button></div>' +
+      '<div class="field" role="group" aria-labelledby="shcl' + i + '"><span class="lbl" id="shcl' + i + '">מספר המקומות</span><div class="row">' +
+      '<label class="chk"><input type="checkbox" class="shu" data-i="' + i + '"' + (r.limited ? '' : ' checked') + '> ללא הגבלה</label>' +
+      stepperHtml({ id: 'shc' + i, name: 'מספר המקומות', min: 1, max: 500, value: r.cap, cls: 'sm', hidden: !r.limited, attrs: 'class="shc" data-i="' + i + '"' + (r.limited ? '' : ' disabled') }) +
+      '</div></div></div>').join('') : '<p class="muted">לא הוגדרו הסעות.</p>';
     document.querySelectorAll('#shList .shn').forEach(el => el.oninput = () => { shRows[el.dataset.i].name = el.value; });
     document.querySelectorAll('#shList .shc').forEach(el => el.oninput = () => { shRows[el.dataset.i].cap = el.value; });
+    // צ'קבוקס "ללא הגבלה": מסומן = אין הגבלה והשדה מוסתר. בביטול הסימון מופיע השדה עם 1 כברירת מחדל
+    document.querySelectorAll('#shList .shu').forEach(el => el.onchange = () => {
+      const r = shRows[el.dataset.i], st = el.closest('.field').querySelector('.stepper'), inp = st.querySelector('input');
+      r.limited = !el.checked; st.hidden = el.checked; inp.disabled = el.checked;
+      if (r.limited) { if (r.cap === '') { r.cap = '1'; inp.value = '1'; } inp.focus(); inp.select(); }
+    });
     document.querySelectorAll('#shList .shd').forEach(el => el.onclick = async () => {
       const r = shRows[el.dataset.i], used = r.prev ? shuttleSeats(r.prev) : 0;
       if (used > 0 && !(await warnDlg('בהסעה "' + r.prev + '" יש ' + used + ' נוסעים. ההסעה תוסר מהרשימה ומדף ההזמנה, אבל העמודה והנתונים נשארים בגיליון.', { ok: 'הסרה' }))) return;
@@ -445,7 +458,7 @@
   }
   $('#shAdd').onclick = () => {
     if (shRows.length >= 12) { $('#shMsg').textContent = 'אפשר עד 12 הסעות'; return; }
-    shRows.push({ name: '', cap: '', prev: '' });
+    shRows.push({ name: '', limited: false, cap: '', prev: '' });
     drawShuttles();
     const f = document.querySelectorAll('#shList .shn'); f[f.length - 1].focus();
   };
@@ -454,11 +467,11 @@
     const names = shRows.map(r => r.name.trim());
     if (names.some(n => !n)) { msg('יש להזין שם לכל הסעה'); return; }
     if (new Set(names).size !== names.length) { msg('שם הסעה כפול'); return; }
-    const capBad = shRows.some(r => r.cap !== '' && (!Number.isInteger(Number(r.cap)) || Number(r.cap) < 1));
-    if (capBad) { msg('מספר המקומות חייב להיות מספר שלם חיובי, או ריק'); return; }
+    const capBad = shRows.some(r => r.limited && (r.cap === '' || !Number.isInteger(Number(r.cap)) || Number(r.cap) < 1));
+    if (capBad) { msg('מספר המקומות חייב להיות מספר שלם חיובי, או לסמן "ללא הגבלה"'); return; }
     $('#shSave').disabled = true; msg('שומר…');
     try {
-      const r = await call('saveShuttles', { shuttles: shRows.map(x => ({ name: x.name.trim(), cap: x.cap === '' ? null : Number(x.cap), prev: x.prev })) });
+      const r = await call('saveShuttles', { shuttles: shRows.map(x => ({ name: x.name.trim(), cap: x.limited ? Number(x.cap) : null, prev: x.prev })) });
       if (!r.ok) {
         msg(r.error === 'bad_name' ? 'שם לא תקין: ריק, כפול, או זהה לשם של עמודה קבועה בגיליון'
           : r.error === 'name_exists' ? 'כבר קיימת בגיליון עמודה בשם "' + r.shuttle + '"'
