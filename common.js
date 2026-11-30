@@ -193,7 +193,7 @@ function stepperHtml(o) {
   const nm = esc(o.name || o.label || ''), min = o.min == null ? 0 : o.min, max = o.max == null ? '' : o.max;
   return '<div class="stepper' + (o.cls ? ' ' + o.cls : '') + '"' + (o.hidden ? ' hidden' : '') + '>' +
     (o.label ? '<label for="' + o.id + '">' + esc(o.label) + '</label>' : '') +
-    '<button type="button" class="icon-btn danger dec" data-step="-1" aria-label="הפחת' + (nm ? ' ' + nm : '') + '">-</button>' +
+    '<button type="button" class="icon-btn danger dec" data-step="-1" aria-label="הפחת' + (nm ? ' ' + nm : '') + '">−</button>' +
     '<input type="number" id="' + o.id + '" min="' + min + '" max="' + max + '" inputmode="numeric"' + (o.label ? '' : ' aria-label="' + nm + '"') + (o.attrs ? ' ' + o.attrs : '') + ' value="' + esc(String(o.value == null ? '' : o.value)) + '">' +
     '<button type="button" class="icon-btn ok inc" data-step="1" aria-label="הוסף' + (nm ? ' ' + nm : '') + '">+</button></div>';
 }

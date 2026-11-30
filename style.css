@@ -55,7 +55,7 @@ a:hover { text-decoration: underline; }
 
 button, input, select { font: inherit; }
 /* כפתור רגיל: גודל טקסט, גובה וריפוד אחידים לכל הכפתורים (בדף הניהול ובדף ההזמנה). חריגים מגדירים לעצמם: הצג/הסתר, סמלים, + ו-, לשוניות */
-button { cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1rem; line-height: 1.25; padding: .55em .6em; }
+button { cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1rem; line-height: 1.25; padding: .55em .6em; min-height: 40px; }
 button:disabled { background: #8d9aa8; color: #fff; cursor: default; border-color: transparent; }
 input, select { border: 1px solid var(--line); border-radius: 10px; padding: .4em .6em; background: #fff; color: var(--ink); }
 

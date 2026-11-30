@@ -5,7 +5,7 @@
    הגרסה .sm רק בלי שוליים, לשימוש בתוך שורות */
 .stepper { display: flex; justify-content: center; align-items: center; gap: 6px; margin: .5em 0 1em; }
 .stepper label { margin: 0 0 0 6px; white-space: nowrap; }
-.stepper button, .stepper input { height: 39px; }
+.stepper button, .stepper input { height: 40px; }
 .stepper button { width: 49px; padding: 0; font-size: 1.3em; line-height: 1; font-family: monospace; }
 .stepper input { width: 4.5em; text-align: center; padding-inline: 0; appearance: textfield; -moz-appearance: textfield; }
 .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -13,7 +13,7 @@
 .stepper[hidden] { display: none; }
 
 /* כפתור אייקון (מחיקה, צפיה, + ו-). הווריאנטים: danger (אדום), ok (ירוק), info (כחול) */
-.icon-btn { background: #fff; border: 1px solid var(--line); padding: .4em .8em; line-height: 0; min-height: 39px; } /* אותו גובה כמו כפתור רגיל */
+.icon-btn { background: #fff; border: 1px solid var(--line); padding: .4em .8em; line-height: 0; min-height: 40px; } /* אותו גובה כמו כפתור רגיל */
 .icon-btn svg { vertical-align: middle; }
 .icon-btn.danger { color: var(--bad); }
 .icon-btn.danger:hover, .icon-btn.danger:active { background: #fde3e2; border-color: var(--bad); }
@@ -47,7 +47,7 @@ button.btn-ok { background: var(--ok); color: #fff; border-color: transparent; }
 button.btn-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: .4em; }
 button.btn-with-icon svg { flex: none; }
 /* הצג/הסתר: קטן */
-button.btn-toggle { padding: .1em .8em; font-size: .8rem; }
+button.btn-toggle { padding: .1em .8em; font-size: .8rem; min-height: 20px; }
 
 /* סגירה מעל תמונה (מפה, תצוגה מקדימה): עיגול בהיר עם ✕ וצל, קריא על רקע כהה ובהיר. וריאנט של כפתור אייקון. המיקום נקבע במקום השימוש */
 button.icon-btn.overlay { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, .92); color: #222; font-size: 1.2rem; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
