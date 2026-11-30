@@ -1,5 +1,7 @@
 /* רכיבים משותפים לדף ההזמנה ולדף הניהול. נטען מ-style.css.
-   כל רכיב מוגדר כאן פעם אחת, והקוד שמייצר את ה-HTML שלו נמצא ב-common.js. */
+   כל רכיב מוגדר כאן פעם אחת, והקוד שמייצר את ה-HTML שלו נמצא ב-common.js.
+   לפני שכותבים משהו חדש, בודקים כאן מה כבר קיים: stepper (שדה מספר) · icon-btn (כפתור אייקון) · btn-save/add/clear/cancel/danger/ok (כפתורים לפי תפקיד) · btn-with-icon · btn-row (שורת כפתורים) · tab-row (שורת לשוניות).
+   רכיבים של דף הניהול בלבד: admin.css ו-admin.js. */
 
 /* שדה מספר עם כפתורי + ו- (stepper). כפתורי + ו- הם כפתורי אייקון: אותו גובה, מסגרת ועיגול כמו כפתור רגיל, והצבע (אדום/ירוק) הוא ההבדל היחיד.
    הגרסה .sm רק בלי שוליים, לשימוש בתוך שורות */
@@ -46,8 +48,6 @@ button.btn-ok { background: var(--ok); color: #fff; border-color: transparent; }
 /* כפתור טקסט עם אייקון: האייקון (iconSvg) לפני הכיתוב */
 button.btn-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: .4em; }
 button.btn-with-icon svg { flex: none; }
-/* הצג/הסתר: קטן */
-button.btn-toggle { padding: .1em .8em; font-size: .8rem; min-height: 20px; }
 
 /* סגירה מעל תמונה (מפה, תצוגה מקדימה): עיגול בהיר עם ✕ וצל, קריא על רקע כהה ובהיר. וריאנט של כפתור אייקון. המיקום נקבע במקום השימוש */
 button.icon-btn.overlay { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, .92); color: #222; font-size: 1.2rem; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
