@@ -17,3 +17,11 @@
 .stepper.sm button { width: 36px; font-size: 1.15em; }
 .stepper.sm input { width: 4.5em; }
 .stepper[hidden] { display: none; }
+
+/* כפתור אייקון (מחיקה, צפיה). הווריאנטים: danger (אדום) ו-info (כחול) */
+.icon-btn { background: #fff; border: 1px solid var(--line); padding: .4em .8em; line-height: 0; }
+.icon-btn svg { vertical-align: middle; }
+.icon-btn.danger { color: var(--bad); }
+.icon-btn.danger:hover { background: #fde3e2; border-color: var(--bad); }
+.icon-btn.info { color: var(--accent); }
+.icon-btn.info:hover { background: #e3f1fb; border-color: var(--accent); }
