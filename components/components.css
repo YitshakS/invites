@@ -63,3 +63,7 @@ button.icon-btn.overlay { width: 40px; height: 40px; padding: 0; border-radius: 
 .btn-row > span:empty { display: none; }
 .btn-row.end { justify-content: flex-end; }
 .btn-row.center { justify-content: center; }
+
+/* שורת לשוניות: כפתורים בחלקים שווים, והפעיל מקבל btn-save. המעבר ביניהן ב-bindTabs (admin.html) */
+.tab-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.tab-row button { flex: 1; }

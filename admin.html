@@ -12,8 +12,7 @@
     body { display: block; text-align: right; font-size: 16px; }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 12px; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0; z-index: 6; }
-    .tabs button { flex: 1; }
+    .tabs { position: sticky; top: 0; background: var(--bg); padding: 6px 0; z-index: 6; }
     /* חמש הכותרות תמיד בשורה אחת: הטקסט קטן עם רוחב המסך ואינו עובר שורה */
     .stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; text-align: center; font-size: clamp(.45rem, 2.3vw, .9rem); white-space: nowrap; padding-inline: 4px; }
     .stats > div { min-width: 0; }
@@ -154,11 +153,11 @@
   </div>
 
   <div id="main" hidden>
-    <nav class="tabs">
+    <nav class="tabs tab-row">
       <button data-tab="contacts" class="btn-save">שליחת הזמנות</button>
       <button data-tab="add">הוספת אנשי קשר</button>
       <button data-tab="shuttles">הסעות</button>
-      <button data-tab="text" id="textTab" hidden>נוסחים</button>
+      <button data-tab="text" id="textTab" hidden>נוסחי ההזמנות</button>
       <button id="refresh">רענון</button>
     </nav>
 
@@ -207,7 +206,11 @@
     </section>
 
     <section id="tab-text" hidden>
-      <div class="panel">
+      <div class="subtabs tab-row">
+        <button class="btn-save" data-sub="page">דף ההזמנה</button>
+        <button data-sub="wa">הודעת וואטסאפ</button>
+      </div>
+      <div class="panel" id="sub-wa" hidden>
         <h2 class="sech">הודעת וואטסאפ</h2>
         <div class="split">
           <div class="col">
@@ -223,7 +226,7 @@
           <div class="col"><div class="wapv" id="waPrev"></div></div>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel" id="sub-page">
         <h2 class="sech">דף ההזמנה</h2>
         <div class="split">
           <div class="col">
@@ -450,12 +453,21 @@
   };
 
   // ---------- לשוניות ----------
-  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => {
-    document.querySelectorAll('.tabs [data-tab]').forEach(x => x.classList.toggle('btn-save', x === b));
-    ['contacts', 'add', 'shuttles', 'text'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab);
-    if (b.dataset.tab === 'contacts') fitTable();
-    if (b.dataset.tab === 'text') textPreview();
+  // מעבר בין לשוניות: הכפתור הפעיל מקבל btn-save, ורק הלוח שלו גלוי
+  function bindTabs(rowSel, attr, prefix, names, onShow) {
+    const btns = document.querySelectorAll(rowSel + ' [data-' + attr + ']');
+    btns.forEach(b => b.onclick = () => {
+      const name = b.dataset[attr];
+      btns.forEach(x => x.classList.toggle('btn-save', x === b));
+      names.forEach(n => $(prefix + n).hidden = n !== name);
+      onShow(name);
+    });
+  }
+  bindTabs('.tabs', 'tab', '#tab-', ['contacts', 'add', 'shuttles', 'text'], name => {
+    if (name === 'contacts') fitTable();
+    if (name === 'text') textPreview();
   });
+  bindTabs('.subtabs', 'sub', '#sub-', ['wa', 'page'], textPreview);
 
   // ---------- נוסחים ----------
   function textPreview() {
