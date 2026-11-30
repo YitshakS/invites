@@ -7,6 +7,8 @@
   <title>ניהול הזמנות</title>
   <link rel="stylesheet" href="style.css">
   <style>
+    /* ניגודיות AA (לפחות 4.5:1) לטקסט: גוונים כהים מעט יותר מברירת המחדל ב-style.css */
+    :root { --muted: #5b6a7a; --bad: #b83227; --ok: #187a3c; }
     body { display: block; text-align: right; font-size: 16px; }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 12px; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
@@ -22,6 +24,16 @@
     /* כרטיס הסיכום ובלוק ההוראות: אותו ריווח */
     .statbox.panel, #help, #addHelp { padding: 8px 10px; margin-bottom: 8px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    /* רכיב: כותרת בלוק עם כפתור הסתר/הצג (הוראות, סיכום) */
+    .phead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .phead b { font-size: .9rem; }
+    button.fold { padding: .1em .8em; font-size: .8rem; }
+    /* רכיב: טקסט הוראות (עם muted) */
+    .help-text { font-size: .85rem; line-height: 1.5; margin-top: 4px; }
+    /* רכיב: הודעה צבעונית. הגוון נקבע בשם הווריאנט */
+    .note { border-radius: 10px; padding: 6px 10px; font-size: .85rem; line-height: 1.5; }
+    .note.info { background: #e6f1fb; border: 1px solid #bcd6ee; color: #1f4f7a; }
+    .note.warn { background: #fff3d6; border: 1px solid #f0d9a0; color: #8a5a00; }
     .grow { flex: 1 1 130px !important; min-width: 0; }
     /* מסך נמוך (טלפון לרוחב): מצמצמים את האזור שמעל הטבלה כדי שהטבלה והגלילה התחתונה שלה ייכנסו במסך */
     @media (max-height: 520px) {
@@ -74,7 +86,7 @@
     #tbl th.dropt { outline: 2px solid var(--accent); outline-offset: -2px; }
     .gap { display: inline-block; width: 1.2em; }
     .muted { color: var(--muted); }
-    .wa { background: #25d366; color: #fff; border: none; }
+    .wa { background: #1a7f45; color: #fff; border: none; } /* ירוק כהה מעט מהירוק של וואטסאפ, כדי שהטקסט הלבן יהיה קריא */
     .wa.new { background: #c62828; } /* "שלח" (עוד לא נשלח): באותו אדום כמו שורת הבקשה לאישור בהזמנה */
     .ok { background: #def5e5; color: #1d7a3a; }
     .no { background: #fde3e2; color: #a12622; }
@@ -83,10 +95,9 @@
     .pill.viewed { background: #fff3d6; color: #8a5a00; }
 
     .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
-    .fields input, .fields select { width: 100%; }
-    .fields label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
-    .shf label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
-    .shf input { width: 100%; }
+    /* רכיב: שדה עם לייבל גלוי מעליו. .field בודד (הסעות), .fields רשת של שדות (הוספת אנשי קשר) */
+    .fields input, .fields select, .field input { width: 100%; }
+    .fields label, .field label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 9; }
     .modal { background: #fff; border-radius: 14px; padding: 18px; width: min(90vw, 380px); text-align: center; }
     [hidden] { display: none !important; }
@@ -175,29 +186,29 @@
 
     <section id="tab-contacts">
       <div id="help" class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:.9rem">הוראות</b><button id="helpToggle" type="button" style="padding:.1em .8em;font-size:.8rem">הסתר</button></div>
+        <div class="phead"><b>הוראות</b><button id="helpToggle" type="button" class="fold">הסתר</button></div>
         <div id="helpBody">
-          <div class="muted" id="tblHint" style="font-size:.76rem;line-height:1.4;text-align:start;margin-top:4px"><span style="display:block">📌 נעיצת/ביטול נעיצת העמודה הימנית בגלילה אופקית</span><span style="display:block">תיבת סינון: חיפוש תאים בעמודה המכילים את הטקסט שהוקלד</span><span style="display:block">↕ מיון (▲ עולה / ▼ יורד)</span><span style="display:block">⋮ גרירת עמודה (מאפשרת שינוי סדר העמודות)</span><span style="display:block">לחיצה על תא עם טקסט: עריכה</span><span style="display:block">כפתור שליחה: <b style="color:#c62828">אדום</b> = עדיין לא נשלחה הזמנה, <b style="color:#1d8a46">ירוק</b> = כבר נשלחה (לחיצה נוספת שולחת שוב)</span></div>
-          <div id="sendNote" style="background:#e6f1fb;border:1px solid #bcd6ee;color:#1f4f7a;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:.85rem;line-height:1.5">לאחר שליחת הזמנה חשוב לאשר שהיא נשלחה, כדי שצבע כפתור השליחה ישתנה ויראה לכם למי כבר שלחתם</div>
+          <div class="muted" id="tblHint" style="font-size:.76rem;line-height:1.4;text-align:start;margin-top:4px"><span style="display:block">📌 נעיצת/ביטול נעיצת העמודה הימנית בגלילה אופקית</span><span style="display:block">תיבת סינון: חיפוש תאים בעמודה המכילים את הטקסט שהוקלד</span><span style="display:block">↕ מיון (▲ עולה / ▼ יורד)</span><span style="display:block">⋮ גרירת עמודה (מאפשרת שינוי סדר העמודות)</span><span style="display:block">לחיצה על תא עם טקסט: עריכה</span><span style="display:block">כפתור שליחה: <b style="color:#c62828">אדום</b> = עדיין לא נשלחה הזמנה, <b style="color:#187a3c">ירוק</b> = כבר נשלחה (לחיצה נוספת שולחת שוב)</span></div>
+          <div id="sendNote" class="note info" style="margin-top:6px">לאחר שליחת הזמנה חשוב לאשר שהיא נשלחה, כדי שצבע כפתור השליחה ישתנה ויראה לכם למי כבר שלחתם</div>
         </div>
       </div>
       <div class="panel statbox">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:.9rem">סיכום</b><button id="statsToggle" type="button" style="padding:.1em .8em;font-size:.8rem">הסתר</button></div>
+        <div class="phead"><b>סיכום</b><button id="statsToggle" type="button" class="fold">הסתר</button></div>
         <div id="statsBody" style="margin-top:6px">
           <div class="stats" id="stats"></div>
           <div class="stats" id="stats2" hidden></div>
         </div>
       </div>
       <div class="row ctlrow" style="margin-bottom:8px"><button class="mini" id="resetCols">איפוס סדר העמודות</button><button class="mini" id="clearS">איפוס המיון</button><button class="mini" id="clearF">ניקוי המסננים</button><span class="muted" id="shown"></span><span id="colMsg" style="color:var(--bad);font-size:.8rem"></span></div>
-      <div id="emptyMsg" hidden style="background:#fff3d6;border:1px solid #f0d9a0;color:#8a5a00;border-radius:10px;padding:8px 10px;margin-bottom:8px;text-align:center;line-height:1.6">על מנת לשלוח הזמנות יש להזין אנשי קשר. לחצו על הכפתור <a href="#" id="emptyAddLink" style="color:inherit;text-decoration:underline">הוספת אנשי קשר</a> שבראש העמוד.</div>
+      <div id="emptyMsg" class="note warn" hidden style="margin-bottom:8px;text-align:center">על מנת לשלוח הזמנות יש להזין אנשי קשר. לחצו על הכפתור <a href="#" id="emptyAddLink" style="color:inherit;text-decoration:underline">הוספת אנשי קשר</a> שבראש העמוד.</div>
       <div id="noResults" class="muted" hidden style="text-align:center;margin:0 0 8px">אין תוצאות. <a href="#" id="clearLink">ניקוי המסננים</a></div>
       <div class="tablebox"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     </section>
 
     <section id="tab-add" hidden>
       <div id="addHelp" class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:.9rem">הוראות</b><button id="addHelpToggle" type="button" style="padding:.1em .8em;font-size:.8rem">הסתר</button></div>
-        <div id="addHelpBody" class="muted" style="font-size:.85rem;line-height:1.5;margin-top:4px"><span style="display:block">יש למלא את הפרטים וללחוץ על כפתור השמירה.</span><span style="display:block">להוספת עוד אנשים יש להשתמש בכפתורים שמתחת לטופס.</span></div>
+        <div class="phead"><b>הוראות</b><button id="addHelpToggle" type="button" class="fold">הסתר</button></div>
+        <div id="addHelpBody" class="muted help-text"><span style="display:block">יש למלא את הפרטים וללחוץ על כפתור השמירה.</span><span style="display:block">להוספת עוד אנשים יש להשתמש בכפתורים שמתחת לטופס.</span></div>
       </div>
       <div class="panel">
         <div id="stageList"></div>
@@ -208,12 +219,12 @@
 
     <section id="tab-shuttles" hidden>
       <div id="shHelp" class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:.9rem">הוראות</b><button id="shHelpToggle" type="button" style="padding:.1em .8em;font-size:.8rem">הסתר</button></div>
-        <div id="shHelpBody" class="muted" style="font-size:.85rem;line-height:1.5;margin-top:4px">כל ההסעות המוגדרות כאן מופיעות למוזמנים בדף אישור ההזמנה. במידה שהם מעוניינים בהסעה, הם יכולים לבחור אותה ולבקש כמה מקומות לשמור להם בה. ניתן להגביל את מספר המקומות בכל הסעה. במידה שלא נותרו מקומות, ההסעה תסומן כמלאה והמוזמנים יראו אותה אך לא יוכלו לבחור בה. ניתן להשאיר את השדה ריק וכמות הנוסעים לא תוגבל.</div>
+        <div class="phead"><b>הוראות</b><button id="shHelpToggle" type="button" class="fold">הסתר</button></div>
+        <div id="shHelpBody" class="muted help-text">כל ההסעות המוגדרות כאן מופיעות למוזמנים בדף אישור ההזמנה. במידה שהם מעוניינים בהסעה, הם יכולים לבחור אותה ולבקש כמה מקומות לשמור להם בה. ניתן להגביל את מספר המקומות בכל הסעה. במידה שלא נותרו מקומות, ההסעה תסומן כמלאה והמוזמנים יראו אותה אך לא יוכלו לבחור בה. ניתן להשאיר את השדה ריק וכמות הנוסעים לא תוגבל.</div>
       </div>
       <div class="panel">
         <div id="shList"></div>
-        <div class="row" style="margin-top:10px"><button id="shAdd">הוספת הסעה</button><span id="shMsg" style="flex:1 1 auto"></span><button class="primary act" id="shSave">שמירה</button></div>
+        <div class="row" style="margin-top:10px"><button class="act tint" id="shAdd" type="button">הוספת הסעה</button><span id="shMsg" style="flex:1 1 auto"></span><button class="primary act" id="shSave">שמירה</button></div>
       </div>
     </section>
 
@@ -412,8 +423,8 @@
   function drawShuttles() {
     $('#shList').innerHTML = shRows.length ? shRows.map((r, i) =>
       '<div class="row" style="margin-bottom:8px;align-items:flex-end;flex-wrap:nowrap">' +
-      '<div class="shf" style="flex:1 1 0;min-width:0"><label for="shn' + i + '">שם ההסעה</label><input id="shn' + i + '" class="shn" data-i="' + i + '" maxlength="40" placeholder="לדוגמה: מתל אביב לירושלים" value="' + esc(r.name) + '"></div>' +
-      '<div class="shf" style="flex:0 0 11em"><label for="shc' + i + '">מספר המקומות</label><input id="shc' + i + '" class="shc" data-i="' + i + '" type="number" min="1" max="500" inputmode="numeric" placeholder="ריק = ללא הגבלה" value="' + esc(String(r.cap)) + '"></div>' +
+      '<div class="field" style="flex:1 1 0;min-width:0"><label for="shn' + i + '">שם ההסעה</label><input id="shn' + i + '" class="shn" data-i="' + i + '" maxlength="40" placeholder="לדוגמה: מתל אביב לירושלים" value="' + esc(r.name) + '"></div>' +
+      '<div class="field" style="flex:0 0 11em"><label for="shc' + i + '">מספר המקומות</label><input id="shc' + i + '" class="shc" data-i="' + i + '" type="number" min="1" max="500" inputmode="numeric" placeholder="ריק = ללא הגבלה" value="' + esc(String(r.cap)) + '"></div>' +
       '<button class="shd" data-i="' + i + '" aria-label="מחיקת ההסעה" title="מחיקת ההסעה">✕</button></div>').join('') : '<p class="muted">לא הוגדרו הסעות.</p>';
     document.querySelectorAll('#shList .shn').forEach(el => el.oninput = () => { shRows[el.dataset.i].name = el.value; });
     document.querySelectorAll('#shList .shc').forEach(el => el.oninput = () => { shRows[el.dataset.i].cap = el.value; });
@@ -522,13 +533,14 @@
   function filterControl(c) {
     const o = (v, t) => '<option value="' + esc(v) + '">' + esc(t) + '</option>';
     if (c.type === 'delete' || c.type === 'preview') return '';
-    if (c.type === 'action') return '<select data-f="sent">' + o('', 'הכל') + o('1', 'נשלח') + o('0', 'לא נשלח') + '</select>';
-    if (c.type === 'time') return '<select data-f="' + c.k + '">' + o('', 'הכל') + (c.k === 'sent' ? o('1', 'נשלח') + o('0', 'לא נשלח') : o('1', 'נצפה') + o('0', 'לא נצפה')) + '</select>';
-    if (c.type === 'count') return '<select data-f="count">' + o('', 'הכל') + o('none', 'לא הגיב') + o('zero', 'לא מגיעים') + o('some', 'מגיעים') + '</select>';
-    if (c.type === 'shuttle') return '<select data-f="' + esc(c.k) + '">' + o('', 'הכל') + o('yes', 'נוסעים') + o('no', 'לא נוסעים') + '</select>';
-    if (c.type === 'form') return '<select data-f="form">' + o('', 'הכל') + FORMS.map(x => o(x, x)).join('') + '</select>';
-    if (c.type === 'table') return '<select data-f="table">' + o('', 'הכל') + tableValues().map(x => o(x, x)).join('') + '</select>';
-    return '<input data-f="' + c.k + '" placeholder="סינון">';
+    const al = ' aria-label="סינון לפי ' + esc(c.t) + '"'; // לייבל נגיש לכל פקד סינון (בטבלה אין לייבל גלוי)
+    if (c.type === 'action') return '<select' + al + ' data-f="sent">' + o('', 'הכל') + o('1', 'נשלח') + o('0', 'לא נשלח') + '</select>';
+    if (c.type === 'time') return '<select' + al + ' data-f="' + c.k + '">' + o('', 'הכל') + (c.k === 'sent' ? o('1', 'נשלח') + o('0', 'לא נשלח') : o('1', 'נצפה') + o('0', 'לא נצפה')) + '</select>';
+    if (c.type === 'count') return '<select' + al + ' data-f="count">' + o('', 'הכל') + o('none', 'לא הגיב') + o('zero', 'לא מגיעים') + o('some', 'מגיעים') + '</select>';
+    if (c.type === 'shuttle') return '<select' + al + ' data-f="' + esc(c.k) + '">' + o('', 'הכל') + o('yes', 'נוסעים') + o('no', 'לא נוסעים') + '</select>';
+    if (c.type === 'form') return '<select' + al + ' data-f="form">' + o('', 'הכל') + FORMS.map(x => o(x, x)).join('') + '</select>';
+    if (c.type === 'table') return '<select' + al + ' data-f="table">' + o('', 'הכל') + tableValues().map(x => o(x, x)).join('') + '</select>';
+    return '<input' + al + ' data-f="' + c.k + '" placeholder="סינון">';
   }
 
   // גובה שורת הכותרות משתנה לפי רוחב המסך, לכן שורת הסינון מוצמדת לפי הגובה האמיתי
@@ -925,8 +937,12 @@
     '<div><label>שולחן</label><input class="f-table"></div>';
   const q = (d, f) => d.querySelector('.f-' + f);
   const TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>';
+  let cardSeq = 0;
   const newCard = (v = {}) => {
     const d = document.createElement('div'); d.className = 'stage fields'; d.innerHTML = FIELDS_HTML;
+    // קישור כל לייבל לשדה שלו (for/id ייחודי לכל כרטיס), כדי שקורא מסך ידע לאיזה שדה שייך הכיתוב
+    const uid = 'af' + (++cardSeq);
+    d.querySelectorAll('label').forEach(l => { const ctl = l.nextElementSibling; if (ctl) { ctl.id = uid + '-' + ctl.className.replace('f-', ''); l.htmlFor = ctl.id; } });
     ['first', 'last', 'phone'].forEach(f => { if (v[f]) q(d, f).value = v[f]; });
     // נוסח הפניה: כברירת מחדל כמו בבלוק הקודם, כדי לחסוך בהוספת רשימה
     const prev = cards().filter(c => q(c, 'form').value).pop();
