@@ -34,6 +34,14 @@
     .note { border-radius: 10px; padding: 6px 10px; font-size: .85rem; line-height: 1.5; }
     .note.info { background: #e6f1fb; border: 1px solid #bcd6ee; color: #1f4f7a; }
     .note.warn { background: #fff3d6; border: 1px solid #f0d9a0; color: #8a5a00; }
+    /* שורות טקסט נפרדות בתוך בלוק הוראות */
+    .lines > span { display: block; }
+    .row.end { justify-content: flex-end; }
+    .row.center { justify-content: center; }
+    .modal.start { text-align: start; }
+    .modal h2.dlg { font-size: 1.1rem; margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+    .dlg-ic { color: var(--bad); font-size: 1.5rem; line-height: 1; }
+    .box-bad { margin: 0 0 8px; background: #fde3e2; border-radius: 8px; padding: 8px 10px; }
     .grow { flex: 1 1 130px !important; min-width: 0; }
     /* מסך נמוך (טלפון לרוחב): מצמצמים את האזור שמעל הטבלה כדי שהטבלה והגלילה התחתונה שלה ייכנסו במסך */
     @media (max-height: 520px) {
@@ -188,7 +196,7 @@
       <div id="help" class="panel">
         <div class="phead"><b>הוראות</b><button id="helpToggle" type="button" class="fold">הסתר</button></div>
         <div id="helpBody">
-          <div class="muted" id="tblHint" style="font-size:.76rem;line-height:1.4;text-align:start;margin-top:4px"><span style="display:block">📌 נעיצת/ביטול נעיצת העמודה הימנית בגלילה אופקית</span><span style="display:block">תיבת סינון: חיפוש תאים בעמודה המכילים את הטקסט שהוקלד</span><span style="display:block">↕ מיון (▲ עולה / ▼ יורד)</span><span style="display:block">⋮ גרירת עמודה (מאפשרת שינוי סדר העמודות)</span><span style="display:block">לחיצה על תא עם טקסט: עריכה</span><span style="display:block">כפתור שליחה: <b style="color:#c62828">אדום</b> = עדיין לא נשלחה הזמנה, <b style="color:#187a3c">ירוק</b> = כבר נשלחה (לחיצה נוספת שולחת שוב)</span></div>
+          <div class="muted lines" id="tblHint" style="font-size:.76rem;line-height:1.4;text-align:start;margin-top:4px"><span>📌 נעיצת/ביטול נעיצת העמודה הימנית בגלילה אופקית</span><span>תיבת סינון: חיפוש תאים בעמודה המכילים את הטקסט שהוקלד</span><span>↕ מיון (▲ עולה / ▼ יורד)</span><span>⋮ גרירת עמודה (מאפשרת שינוי סדר העמודות)</span><span>לחיצה על תא עם טקסט: עריכה</span><span>כפתור שליחה: <b style="color:#c62828">אדום</b> = עדיין לא נשלחה הזמנה, <b style="color:#187a3c">ירוק</b> = כבר נשלחה (לחיצה נוספת שולחת שוב)</span></div>
           <div id="sendNote" class="note info" style="margin-top:6px">לאחר שליחת הזמנה חשוב לאשר שהיא נשלחה, כדי שצבע כפתור השליחה ישתנה ויראה לכם למי כבר שלחתם</div>
         </div>
       </div>
@@ -208,7 +216,7 @@
     <section id="tab-add" hidden>
       <div id="addHelp" class="panel">
         <div class="phead"><b>הוראות</b><button id="addHelpToggle" type="button" class="fold">הסתר</button></div>
-        <div id="addHelpBody" class="muted help-text"><span style="display:block">יש למלא את הפרטים וללחוץ על כפתור השמירה.</span><span style="display:block">להוספת עוד אנשים יש להשתמש בכפתורים שמתחת לטופס.</span></div>
+        <div id="addHelpBody" class="muted help-text lines"><span>יש למלא את הפרטים וללחוץ על כפתור השמירה.</span><span>להוספת עוד אנשים יש להשתמש בכפתורים שמתחת לטופס.</span></div>
       </div>
       <div class="panel">
         <div id="stageList"></div>
@@ -256,7 +264,7 @@
           <div class="col"><div id="tplPrevPage"></div></div>
         </div>
       </div>
-      <div class="row" style="justify-content:flex-end"><span id="tplMsgOut"></span><button class="primary act" id="tplSave">שמירה</button></div>
+      <div class="row end"><span id="tplMsgOut"></span><button class="primary act" id="tplSave">שמירה</button></div>
     </section>
   </div>
 </div>
@@ -267,36 +275,36 @@
 </div>
 
 <div class="overlay" id="editDlg" hidden>
-  <div class="modal" style="text-align:right">
+  <div class="modal start">
     <h2 id="edTitle" style="font-size:1.1rem;margin:0 0 10px"></h2>
     <div id="edField"></div>
     <p id="edMsg" class="muted" style="min-height:1.5em"></p>
-    <div class="row" style="justify-content:flex-end"><button id="edCancel">ביטול</button><button class="primary" id="edSave">שמירה</button></div>
+    <div class="row end"><button id="edCancel">ביטול</button><button class="primary" id="edSave">שמירה</button></div>
   </div>
 </div>
 
 <div class="overlay" id="delDlg" hidden>
-  <div class="modal" style="text-align:right">
-    <h2 style="font-size:1.1rem;margin:0 0 8px;display:flex;gap:8px;align-items:center"><span style="color:var(--bad);font-size:1.5rem;line-height:1" aria-hidden="true">⚠</span><span id="delText"></span></h2>
+  <div class="modal start">
+    <h2 class="dlg"><span class="dlg-ic" aria-hidden="true">⚠</span><span id="delText"></span></h2>
     <p id="delFacts" style="margin:0 0 8px"></p>
-    <p id="delInfo" style="margin:0 0 8px;background:#fde3e2;border-radius:8px;padding:8px 10px"></p>
+    <p id="delInfo" class="box-bad"></p>
     <p id="delMsg" style="min-height:1.5em;margin:0 0 6px;color:var(--bad);font-weight:bold"></p>
-    <div class="row" style="justify-content:flex-end"><button class="primary" id="delCancel">ביטול</button><button id="delOk" class="dangerbtn">מחיקה</button></div>
+    <div class="row end"><button class="primary" id="delCancel">ביטול</button><button id="delOk" class="dangerbtn">מחיקה</button></div>
   </div>
 </div>
 
 <div class="overlay" id="discardDlg" hidden>
-  <div class="modal" style="text-align:right">
-    <h2 style="font-size:1.1rem;margin:0 0 8px;display:flex;gap:8px;align-items:center"><span style="color:var(--bad);font-size:1.5rem;line-height:1" aria-hidden="true">⚠</span><span id="discardText"></span></h2>
-    <p id="discardInfo" style="margin:0 0 8px;background:#fde3e2;border-radius:8px;padding:8px 10px"></p>
-    <div class="row" style="justify-content:flex-end"><button class="primary" id="discardCancel">ביטול</button><button id="discardOk" class="dangerbtn">מחיקה</button></div>
+  <div class="modal start">
+    <h2 class="dlg"><span class="dlg-ic" aria-hidden="true">⚠</span><span id="discardText"></span></h2>
+    <p id="discardInfo" class="box-bad"></p>
+    <div class="row end"><button class="primary" id="discardCancel">ביטול</button><button id="discardOk" class="dangerbtn">מחיקה</button></div>
   </div>
 </div>
 
 <div class="overlay" id="confirm" hidden>
   <div class="modal">
     <p id="confirmText"></p>
-    <div class="row" style="justify-content:center">
+    <div class="row center">
       <button class="primary" id="yes">כן, שלחתי</button>
       <button id="no">לא שלחתי</button>
     </div>
