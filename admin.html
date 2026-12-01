@@ -437,9 +437,15 @@
     const sh = Object.assign({}, CONFIG.share || {}, { title: $('#shTitle').value, description: $('#shDesc').value });
     const imgSrc = sh.image && !/^https?:\/\//.test(sh.image) ? EVENT_DIR + sh.image : (sh.image || '');
     const msg = fillTemplate($('#tplMsg').value, Object.assign(guestVars(sample), { 'קישור': link(sample) }));
-    $('#waPrev').innerHTML =
+    // כרטיס תצוגת קישור: בוואטסאפ הוא נבנה מהקישור הראשון בהודעה, ולכן מוצג רק כשהקישור הראשון הוא קישור ההזמנה, ושם האתר בו נגזר ממנו. בלי תמונה מוגדרת הכרטיס בלי תמונה
+    const inviteLink = link(sample);
+    const firstUrl = (msg.match(/https?:\/\/[^\s]+/) || [])[0];
+    const showCard = !!firstUrl && firstUrl.startsWith(inviteLink);
+    let host = '';
+    try { host = new URL(inviteLink).host; } catch (e) {}
+    $('#waPrev').innerHTML = (!showCard ? '' :
       '<div class="card">' + (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="">' : '') +
-      '<div><b dir="auto">' + esc(sh.title || CONFIG.title || 'הזמנה') + '</b>' + String(sh.description || '').split('\n').map(p => '<span dir="auto">' + (esc(p) || '<br>') + '</span>').join('') + '<small dir="auto">' + esc(location.host) + iconSvg('link', 18) + '</small></div></div>' +
+      '<div><b dir="auto">' + esc(sh.title || CONFIG.title || 'הזמנה') + '</b>' + String(sh.description || '').split('\n').map(p => '<span dir="auto">' + (esc(p) || '<br>') + '</span>').join('') + '<small dir="auto">' + esc(host) + iconSvg('link', 18) + '</small></div></div>') +
       '<div class="txt">' + msg.split('\n').map(p => '<div dir="auto">' + (waFormat(esc(p)) || '<br>') + '</div>').join('') + '</div>'; // כל פסקה (ירידת שורה) מקבלת כיוון לפי האות הראשונה שבה, כמו בוואטסאפ
   }
   function sendTpl() {
