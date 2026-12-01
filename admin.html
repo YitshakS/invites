@@ -78,8 +78,10 @@
     .wapv .card div { padding: 6px 10px 8px; line-height: 1.35; }
     .wapv .card b { display: block; font-size: .95rem; }
     .wapv .card span { display: block; font-size: .82rem; color: #54656f; white-space: pre-line; }
-    .wapv .card small { display: block; font-size: .72rem; color: #8696a0; margin-top: 2px; direction: ltr; text-align: right; }
-    .wapv .txt { padding: 2px 6px 4px; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; }
+    .wapv .card small { display: block; font-size: .72rem; color: #8696a0; margin-top: 2px; }
+    .wapv .card b, .wapv .card span, .wapv .card small { text-align: start; }
+    .wapv .txt div { text-align: start; }
+    .wapv .txt { padding: 2px 6px 4px; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } /* הקישור הוא מילה אחת ארוכה: בלי זה הוא חורג מהבועה */
     .prevh { font-weight: bold; margin: 6px 0 0; }
   </style>
 </head>
@@ -422,8 +424,8 @@
     const msg = fillTemplate($('#tplMsg').value, Object.assign(guestVars(sample), { 'קישור': link(sample) }));
     $('#waPrev').innerHTML =
       '<div class="card">' + (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="">' : '') +
-      '<div><b>' + esc(sh.title || CONFIG.title || 'הזמנה') + '</b><span>' + esc(sh.description || '') + '</span><small>' + esc(location.host) + '</small></div></div>' +
-      '<div class="txt">' + esc(msg).replace(/\*([^*]+)\*/g, '<b>$1</b>') + '</div>';
+      '<div><b dir="auto">' + esc(sh.title || CONFIG.title || 'הזמנה') + '</b>' + String(sh.description || '').split('\n').map(p => '<span dir="auto">' + (esc(p) || '<br>') + '</span>').join('') + '<small dir="auto">' + esc(location.host) + '</small></div></div>' +
+      '<div class="txt">' + msg.split('\n').map(p => '<div dir="auto">' + (esc(p).replace(/\*([^*]+)\*/g, '<b>$1</b>') || '<br>') + '</div>').join('') + '</div>'; // כל פסקה (ירידת שורה) מקבלת כיוון לפי האות הראשונה שבה, כמו בוואטסאפ
   }
   function sendTpl() {
     const f = $('#tplFrame');
