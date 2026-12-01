@@ -6,8 +6,11 @@
 //        node tools/build-event.mjs hana-veltzer
 //        node tools/build-event.mjs --from-sheet   (כותרת ותיאור התצוגה נקראים מהגיליון של כל אירוע, ושם הם גוברים על config.js. כך רץ ב-GitHub Actions)
 //
-// בהגדרות האירוע (config.js): share: { title, description, image: 'img/share.jpg' }  (התמונה יחסית לתיקיית האירוע, מומלץ 1200 על 630)
+// בהגדרות האירוע (config.js): share: { title, description }
+// תמונת התצוגה: events/<אירוע>/img/share.jpg (מומלץ 1200 על 630, נכתבת בהעלאה מלוח הניהול), ואם אין אותה תמונת ברירת המחדל (events/_default/share.jpg).
+// לכתובת התמונה מתווסף ?v=<תקציר התוכן>.
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -16,7 +19,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = (process.env.SITE || 'https://yitshaks.github.io/invites/').replace(/\/?$/, '/');
 const DEFAULT_DESC = 'יש לך הזמנה אישית. לחיצה לפרטים ולאישור הגעה';
+const DEFAULT_IMAGE = 'events/_default/share.jpg'; // תמונה כללית לאירוע שעוד לא הוגדרה לו תמונה (מוחלפת בלוח הניהול)
 
+// כתובת קובץ עם גרסה לפי תוכנו: אחרי החלפת תמונה הכתובת משתנה, וואטסאפ לא משתמש בתמונה ישנה ששמר
+const versioned = (file, url) => url + '?v=' + crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
 const attr = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function page({ rel, title, description, image }) {
@@ -86,15 +92,15 @@ for (const slug of slugs) {
   const cfg = readConfig(dir);
   const fromSheet = await sheetShare(cfg, slug);
   const share = Object.assign({}, cfg.share || {}, Object.fromEntries(Object.entries(fromSheet).filter(([, v]) => v)));
-  let image = '';
-  if (share.image) {
-    if (!fs.existsSync(path.join(dir, share.image))) throw new Error(`${slug}: תמונת התצוגה לא נמצאה: ${share.image}`);
-    image = /^https?:\/\//.test(share.image) ? share.image : SITE + 'events/' + slug + '/' + share.image;
-  }
+  // תמונת התצוגה: events/<אירוע>/img/share.jpg אם קיימת, ואם לא תמונת ברירת המחדל
+  const uploaded = path.join(dir, 'img', 'share.jpg');
+  const image = fs.existsSync(uploaded)
+    ? versioned(uploaded, SITE + 'events/' + slug + '/img/share.jpg')
+    : versioned(path.join(ROOT, DEFAULT_IMAGE), SITE + DEFAULT_IMAGE);
   fs.writeFileSync(path.join(dir, 'index.html'), page({
     rel: '../../', title: share.title || cfg.title || 'הזמנה', description: share.description || DEFAULT_DESC, image
   }));
-  console.log('נוצר events/' + slug + '/index.html' + (image ? '  (תמונה: ' + image + ')' : '  (בלי תמונת תצוגה)'));
+  console.log('נוצר events/' + slug + '/index.html' + '  (תמונה: ' + image + ')');
 }
 
 fs.writeFileSync(path.join(ROOT, 'index.html'), page({ rel: '', title: 'הזמנה', description: DEFAULT_DESC, image: '' }));

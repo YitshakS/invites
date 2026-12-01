@@ -158,7 +158,18 @@
         <button class="btn-save" data-sub="page">הזמנה</button>
         <button data-sub="wa">וואטסאפ</button>
       </div>
-      <div class="panel" id="sub-wa" hidden>
+      <div id="sub-wa" hidden>
+      <div class="panel fold" data-fold="adminWaHelpHidden">
+        <div class="phead"><b>הוראות</b></div>
+        <div class="fold-body muted help-text lines">
+          <span>שינוי בכותרות מעדכן את האתר, ותצוגת הקישור החדשה תופיע אחרי כדקה. הודעות שכבר נשלחו לא יתעדכנו.</span>
+          <span>התמונה מוקטנת ל-1200 על 630 ונחתכת למרכז. היא מוחלפת בלחיצה על שמירה.</span>
+          <span><code>*טקסט*</code> הדגשה · <code>{שם בהזמנה}</code> <code>{שם פרטי}</code> <code>{שם משפחה}</code> · <code>{א|ב|ג|ד}</code> יחיד, יחידה, רבים, רבות · <code>{קישור}</code> הקישור האישי</span>
+          <span>כשאירוע מגדיר תמונה מקובץ אחר (כמו og.png בברית), הכפתור גם מוסתר, כי אי אפשר למחוק אותה מהלוח.</span>
+          <span>התמונה נמחקה. האתר מתעדכן תוך דקה או שתיים</span>
+        </div>
+      </div>
+      <div class="panel">
         <h2 class="sech">הודעת וואטסאפ</h2>
         <div class="split">
           <div class="col">
@@ -166,13 +177,14 @@
             <input id="shTitle" style="width:100%;margin:2px 0 10px">
             <label for="shDesc">כותרת משנית</label>
             <input id="shDesc" style="width:100%;margin:2px 0 6px">
-            <p class="muted" style="font-size:.8rem;margin:0">שינוי בכותרות מעדכן את האתר, ותצוגת הקישור החדשה תופיע אחרי כדקה. הודעות שכבר נשלחו לא יתעדכנו.</p>
+            <label for="shImgBtn" style="display:block;margin-top:12px">תמונת התצוגה</label>
+            <div class="btn-row" style="margin:2px 0 6px"><button type="button" id="shImgBtn">החלפת תמונה</button><input type="file" id="shImgFile" accept="image/*" hidden><span id="shImgMsg" class="hint" style="margin:0"></span></div>
             <label for="tplMsg" style="display:block;margin-top:12px">נוסח</label>
             <textarea id="tplMsg" rows="9"></textarea>
-            <p class="hint"><code>*טקסט*</code> הדגשה · <code>{שם בהזמנה}</code> <code>{שם פרטי}</code> <code>{שם משפחה}</code> · <code>{א|ב|ג|ד}</code> יחיד, יחידה, רבים, רבות · <code>{קישור}</code> הקישור האישי</p>
           </div>
           <div class="col"><div class="field"><label class="chk"><input type="checkbox" id="waDark"> תצוגה כהה</label></div><div class="wastage" id="waStage"><div class="wapv" id="waPrev"></div></div></div>
         </div>
+      </div>
       </div>
       <div class="panel" id="sub-page">
         <h2 class="sech">דף ההזמנה</h2>
@@ -420,6 +432,8 @@
     applyWaDark(e.target.checked);
     try { localStorage.setItem('adminWaDark', e.target.checked ? '1' : '0'); } catch (e2) {}
   };
+  // תמונת תצוגת הקישור: shImgData = תמונה חדשה שנבחרה (dataURL), shImgDirty = עוד לא הועלתה, shImgSaved = יש תמונה שמורה בשרת (img/share.jpg). בלי תמונה שמורה מוצגת תמונת ברירת המחדל
+  let shImgData = '', shImgDirty = false, shImgSaved = false;
   function textPreview() {
     // אורח לדוגמה, אותו אחד בהודעת הוואטסאפ ובדף ההזמנה, גם כשהרשימה ריקה
     const sample = { display: 'אבי', first: 'אבי', last: 'כהן', form: 'יחיד', id: 'example' };
@@ -435,9 +449,10 @@
     } else sendTpl();
     // בועת וואטסאפ: כרטיס תצוגת הקישור (תמונה, כותרת ותיאור מ-share ב-config.js) ומתחתיו נוסח ההודעה
     const sh = Object.assign({}, CONFIG.share || {}, { title: $('#shTitle').value, description: $('#shDesc').value });
-    const imgSrc = sh.image && !/^https?:\/\//.test(sh.image) ? EVENT_DIR + sh.image : (sh.image || '');
+    // אותו כלל כמו בבנייה: התמונה שהועלתה לאירוע, ואם אין אז תמונת ברירת המחדל
+    const imgSrc = shImgData || (shImgSaved ? EVENT_DIR + 'img/share.jpg' : ROOT + 'events/_default/share.jpg');
     const msg = fillTemplate($('#tplMsg').value, Object.assign(guestVars(sample), { 'קישור': link(sample) }));
-    // כרטיס תצוגת קישור: בוואטסאפ הוא נבנה מהקישור הראשון בהודעה, ולכן מוצג רק כשהקישור הראשון הוא קישור ההזמנה, ושם האתר בו נגזר ממנו. בלי תמונה מוגדרת הכרטיס בלי תמונה
+    // כרטיס תצוגת קישור: בוואטסאפ הוא נבנה מהקישור הראשון בהודעה, ולכן מוצג רק כשהקישור הראשון הוא קישור ההזמנה, ושם האתר בו נגזר ממנו. בלי תמונה מוגדרת מוצגת תמונת ברירת המחדל
     const inviteLink = link(sample);
     const firstUrl = (msg.match(/https?:\/\/[^\s]+/) || [])[0];
     const showCard = !!firstUrl && firstUrl.startsWith(inviteLink);
@@ -466,17 +481,76 @@
     const sh = CONFIG.share || {}, ss = settings.share || {};
     $('#shTitle').value = ss.title || sh.title || CONFIG.title || '';
     $('#shDesc').value = ss.description || sh.description || '';
+    // יש תמונה שמורה אם הקובץ img/share.jpg קיים (נכתב בהעלאה)
+    shImgSaved = false;
+    fetch(EVENT_DIR + 'img/share.jpg', { method: 'HEAD' }).then(r => { shImgSaved = r.ok; syncShImg(); textPreview(); }).catch(() => {});
+    syncShImg();
   }
+  // תמונה שנבחרה: מוקטנת ל-1200 על 630 (חיתוך למרכז) ונשמרת כ-JPEG. אם הקובץ גדול, האיכות יורדת עד שהוא קטן מספיק לשליחה
+  function fitShareImage(file) {
+    return new Promise((ok, bad) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const c = document.createElement('canvas'); c.width = 1200; c.height = 630;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 630);
+        const s = Math.max(1200 / im.width, 630 / im.height), w = im.width * s, h = im.height * s;
+        x.drawImage(im, (1200 - w) / 2, (630 - h) / 2, w, h);
+        URL.revokeObjectURL(url);
+        let q = .85, d = c.toDataURL('image/jpeg', q);
+        while (d.length > 520000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+        ok(d);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('image')); };
+      im.src = url;
+    });
+  }
+  // שני כפתורים לפי המצב: "ביטול" כשנבחרה תמונה חדשה שעוד לא נשמרה (חוזרת התמונה הקודמת, בלי אזהרה), ו"מחיקת תמונה" כשיש תמונה שמורה בשרת
+  $('#shImgBtn').insertAdjacentHTML('afterend',
+    btnHtml({ label: 'ביטול', role: 'cancel', attrs: 'id="shImgUndo" hidden' }) +
+    btnHtml({ label: 'מחיקת תמונה', role: 'clear', icon: 'trash', attrs: 'id="shImgDel" hidden' }));
+  const syncShImg = () => {
+    $('#shImgUndo').hidden = !shImgDirty;
+    $('#shImgDel').hidden = shImgDirty || !shImgSaved;
+  };
+  $('#shImgUndo').onclick = () => {
+    shImgData = ''; shImgDirty = false; $('#shImgMsg').textContent = '';
+    syncShImg(); textPreview();
+  };
+  $('#shImgDel').onclick = async () => {
+    if (!(await warnDlg('התמונה תימחק מהאתר, ובמקומה תוצג תמונת ברירת המחדל. הודעות שכבר נשלחו עשויות להמשיך להציג את התמונה הישנה.', { ok: 'מחיקה' }))) return;
+    const m = $('#shImgMsg'); m.textContent = 'מוחק…';
+    try {
+      const r = await call('deleteShareImage', {});
+      if (!r.ok) throw new Error(r.error);
+      if (r.image === 'no_token') { m.textContent = '⚠️ המחיקה לא בוצעה: חסרה הגדרה בשרת (טוקן עם הרשאת כתיבה לקבצים, ושם האירוע)'; return; }
+      if (r.image === 'failed') { m.textContent = '⚠️ המחיקה נכשלה'; return; }
+      shImgSaved = false; shImgData = '';
+      m.textContent = '';
+      syncShImg(); textPreview();
+    } catch (err) { m.textContent = '⚠️ המחיקה נכשלה'; }
+  };
+  $('#shImgBtn').onclick = () => $('#shImgFile').click();
+  $('#shImgFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { shImgData = await fitShareImage(f); shImgDirty = true; $('#shImgMsg').textContent = 'התמונה תוחלף בשמירה'; syncShImg(); textPreview(); }
+    catch (err) { $('#shImgMsg').textContent = '⚠️ לא ניתן לקרוא את הקובץ'; }
+  };
   $('#tplPage').oninput = $('#tplMsg').oninput = $('#shTitle').oninput = $('#shDesc').oninput = textPreview;
   $('#tplSave').onclick = async () => {
     const out = $('#tplMsgOut'); out.textContent = 'שומר…';
     try {
-      const r = await call('saveSettings', { page: $('#tplPage').value, message: $('#tplMsg').value, shareTitle: $('#shTitle').value, shareDescription: $('#shDesc').value });
+      const r = await call('saveSettings', { page: $('#tplPage').value, message: $('#tplMsg').value, shareTitle: $('#shTitle').value, shareDescription: $('#shDesc').value, shareImage: shImgDirty ? shImgData.split(',')[1] : '' });
       if (!r.ok) throw new Error(r.error);
       settings = { page: $('#tplPage').value, message: $('#tplMsg').value, share: { title: $('#shTitle').value, description: $('#shDesc').value } };
-      out.textContent = r.build === 'started' ? '✔ נשמר. תצוגת הקישור מתעדכנת, תוך כדקה'
+      const imgMsg = r.image === 'uploaded' ? '✔ נשמר. התמונה והתצוגה מתעדכנות באתר תוך דקה או שתיים'
+        : r.image === 'no_token' ? '✔ נשמר, אבל התמונה לא הועלתה: חסרה הגדרה בשרת (טוקן עם הרשאת כתיבה לקבצים, ושם האירוע)'
+        : r.image === 'too_big' ? '✔ נשמר, אבל התמונה גדולה מדי'
+        : r.image === 'bad_image' || r.image === 'failed' ? '✔ נשמר, אבל העלאת התמונה נכשלה' : '';
+      if (r.image === 'uploaded') { shImgDirty = false; shImgSaved = true; $('#shImgMsg').textContent = ''; syncShImg(); }
+      out.textContent = imgMsg || (r.build === 'started' ? '✔ נשמר. תצוגת הקישור מתעדכנת, תוך כדקה'
         : r.build === 'no_token' ? '✔ נשמר. עדכון תצוגת הקישור באתר ידרוש הפעלת בנייה (עדיין לא הוגדר טוקן)'
-        : r.build === 'failed' ? '✔ נשמר, אבל הפעלת הבנייה נכשלה. בדקו את הטוקן' : '✔ נשמר';
+        : r.build === 'failed' ? '✔ נשמר, אבל הפעלת הבנייה נכשלה. בדקו את הטוקן' : '✔ נשמר');
     } catch (e) { out.textContent = '⚠️ השמירה נכשלה'; }
   };
 

@@ -92,14 +92,17 @@ function doPost(e) {
       case 'saveShuttles': return withLock_(() => saveShuttles_(d.shuttles));
       case 'saveSettings': return withLock_(() => {
         saveTemplates_(String(d.page || ''), String(d.message || ''));
-        let build = 'none';
+        let build = 'none', image = 'none';
         if ('shareTitle' in d || 'shareDescription' in d) {
           const before = JSON.stringify(readShare_());
           saveShare_(String(d.shareTitle || ''), String(d.shareDescription || ''));
           if (JSON.stringify(readShare_()) !== before) build = triggerBuild_();
         }
-        return json_({ ok: true, build });
+        // תמונת תצוגת הקישור: נשמרת בקומיט לריפו, והקומיט עצמו מפעיל את בניית האתר (לכן אין צורך בהפעלה נוספת)
+        if (d.shareImage) { image = saveShareImage_(String(d.shareImage)); if (image === 'uploaded') build = 'started'; }
+        return json_({ ok: true, build, image });
       });
+      case 'deleteShareImage': return withLock_(() => json_({ ok: true, image: deleteShareImage_() }));
       case 'add': return withLock_(() => add_(d.guests || []));
       case 'setSent': return withLock_(() => setSent_(d));
       case 'update': return withLock_(() => update_(d));
@@ -177,6 +180,55 @@ function triggerBuild_() {
       headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
     });
     return r.getResponseCode() === 204 ? 'started' : 'failed';
+  } catch (err) {
+    return 'failed';
+  }
+}
+
+// שומר את תמונת תצוגת הקישור (JPEG ב-base64) בריפו: events/<אירוע>/img/share.jpg, ודורס את התמונה הקודמת (הגרסאות הישנות נשארות בהיסטוריית git).
+// דורש ב-Script Properties, בנוסף ל-GITHUB_REPO: GITHUB_TOKEN עם הרשאת Contents: Read and write, ו-EVENT_SLUG (שם תיקיית האירוע, למשל hana-veltzer).
+// מחזיר: uploaded, no_token (חסרה הגדרה), too_big, bad_image או failed.
+function saveShareImage_(b64) {
+  const p = PropertiesService.getScriptProperties();
+  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = p.getProperty('EVENT_SLUG');
+  if (!token || !repo || !slug) return 'no_token';
+  if (b64.length > 700000) return 'too_big';
+  if (b64.indexOf('/9j/') !== 0) return 'bad_image'; // תחילת קובץ JPEG
+  const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + encodeURIComponent(slug) + '/img/share.jpg';
+  const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  try {
+    let sha;
+    const cur = UrlFetchApp.fetch(url + '?ref=main', { headers, muteHttpExceptions: true });
+    if (cur.getResponseCode() === 200) sha = JSON.parse(cur.getContentText()).sha;
+    else if (cur.getResponseCode() !== 404) return 'failed';
+    const r = UrlFetchApp.fetch(url, {
+      method: 'put', contentType: 'application/json', headers, muteHttpExceptions: true,
+      payload: JSON.stringify({ message: 'החלפת תמונת תצוגת הקישור (' + slug + ') מלוח הניהול', content: b64, branch: 'main', sha })
+    });
+    const code = r.getResponseCode();
+    return code === 200 || code === 201 ? 'uploaded' : 'failed';
+  } catch (err) {
+    return 'failed';
+  }
+}
+
+// מוחק את תמונת תצוגת הקישור שהועלתה (events/<אירוע>/img/share.jpg). אחרי המחיקה הבנייה חוזרת לתמונת ברירת המחדל. אותן הגדרות כמו בשמירה.
+// מחזיר: deleted, none (אין תמונה שמורה), no_token או failed.
+function deleteShareImage_() {
+  const p = PropertiesService.getScriptProperties();
+  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = p.getProperty('EVENT_SLUG');
+  if (!token || !repo || !slug) return 'no_token';
+  const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + encodeURIComponent(slug) + '/img/share.jpg';
+  const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  try {
+    const cur = UrlFetchApp.fetch(url + '?ref=main', { headers, muteHttpExceptions: true });
+    if (cur.getResponseCode() === 404) return 'none';
+    if (cur.getResponseCode() !== 200) return 'failed';
+    const r = UrlFetchApp.fetch(url, {
+      method: 'delete', contentType: 'application/json', headers, muteHttpExceptions: true,
+      payload: JSON.stringify({ message: 'מחיקת תמונת תצוגת הקישור (' + slug + ') מלוח הניהול', sha: JSON.parse(cur.getContentText()).sha, branch: 'main' })
+    });
+    return r.getResponseCode() === 200 ? 'deleted' : 'failed';
   } catch (err) {
     return 'failed';
   }
