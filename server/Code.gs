@@ -91,7 +91,7 @@ function doPost(e) {
       case 'saveColumns': return withLock_(() => { saveColumns_(String(d.columns || '').slice(0, 2000)); return json_({ ok: true }); });
       case 'saveShuttles': return withLock_(() => saveShuttles_(d.shuttles));
       case 'saveSettings': return withLock_(() => {
-        saveTemplates_(String(d.page || ''), String(d.message || ''));
+        if ('page' in d && 'message' in d) saveTemplates_(String(d.page || ''), String(d.message || '')); // בקשה בלי נוסחים (למשל העלאת תמונה בלבד) לא נוגעת בנוסחים שבגיליון
         let build = 'none', image = 'none';
         if ('shareTitle' in d || 'shareDescription' in d) {
           const before = JSON.stringify(readShare_());
