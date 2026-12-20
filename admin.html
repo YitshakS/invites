@@ -87,6 +87,12 @@
     .wapv .txt div { text-align: start; }
     .wapv .txt { padding: 2px 2px 4px; font-size: 1rem; line-height: 1.275; white-space: pre-wrap; overflow-wrap: anywhere; } /* הקישור הוא מילה אחת ארוכה: בלי זה הוא חורג מהבועה */
     .prevh { font-weight: bold; margin: 6px 0 0; }
+    /* עורך נוסח הדף (Quill): מדמה את דף ההזמנה, כיוון מימין לשמאל ויישור למרכז כברירת מחדל */
+    #tplTb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f6f3ee; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; font-size: .82rem; }
+    #tplTb #fFontBtn { width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* רוחב קבוע, גם כשהשם ארוך או ריק */
+    #tplTb select.accent { margin-inline-start: auto; }
+    #tplEd.ql-container { border-radius: 0 0 10px 10px; background: #fff; font-size: 1rem; min-height: 260px; }
+    #tplEd .ql-editor { direction: rtl; text-align: center; min-height: 260px; line-height: 1.7; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -113,8 +119,8 @@
       <div class="panel fold" data-fold="adminHelpHidden">
         <div class="phead"><b>הוראות</b></div>
         <div class="fold-body">
-          <div class="muted lines" id="tblHint" style="font-size:.76rem;line-height:1.4;text-align:start;margin-top:4px"><span>📌 נעיצת/ביטול נעיצת העמודה הימנית בגלילה אופקית</span><span>תיבת סינון: חיפוש תאים בעמודה המכילים את הטקסט שהוקלד</span><span>↕ מיון (▲ עולה / ▼ יורד)</span><span>⋮ גרירת עמודה (מאפשרת שינוי סדר העמודות)</span><span>לחיצה על תא עם טקסט: עריכה</span><span>כפתור שליחה: <b style="color:#c62828">אדום</b> = עדיין לא נשלחה הזמנה, <b style="color:#187a3c">ירוק</b> = כבר נשלחה (לחיצה נוספת שולחת שוב)</span></div>
-          <div id="sendNote" class="note info" style="margin-top:6px">לאחר שליחת הזמנה חשוב לאשר שהיא נשלחה, כדי שצבע כפתור השליחה ישתנה ויראה לכם למי כבר שלחתם</div>
+          <div class="muted lines" id="tblHint" style="font-size:.76rem;line-height:1.4;text-align:start;margin-top:4px"><span>📌 נעיצת/ביטול נעיצת העמודה הימנית בגלילה אופקית</span><span>תיבת סינון: חיפוש תאים בעמודה המכילים את הטקסט שהוקלד</span><span>↕ מיון (▲ עולה / ▼ יורד)</span><span>⋮ גרירת עמודה (מאפשרת שינוי סדר העמודות)</span><span>לחיצה על תא עם טקסט: עריכה</span><span>כפתור שליחה: <b style="color:#c62828">אדום</b> = ההזמנה טרם נשלחה, <b style="color:#187a3c">ירוק</b> = ההזמנה נשלחה (לחיצה נוספת מבצעת שליחה נוספת)</span></div>
+          <div id="sendNote" class="note info" style="margin-top:6px">לאחר שליחת הזמנה חשוב לאשר שהיא נשלחה, כדי שצבע כפתור השליחה ישתנה ויראה למי נשלחו הזמנות, ועמודת "ההזמנה נשלחה לאחרונה" תציג את זמן שליחתה</div>
         </div>
       </div>
       <div class="panel fold" data-fold="adminStatsHidden">
@@ -188,11 +194,57 @@
       <div class="panel" id="sub-page">
         <div class="split">
           <div class="col">
-            <label for="tplPage">נוסח הדף</label>
-            <textarea id="tplPage" rows="16"></textarea>
-            <p class="hint"><code>**טקסט**</code> כותרת · <code>*טקסט*</code> הדגשה · <code>{תמונה.jpg}</code> תמונה · <code>[טקסט](כתובת)</code> קישור · <code>{שם בהזמנה}</code> <code>{א|ב|ג|ד}</code> כמו בוואטסאפ · שורה ריקה = פסקה</p>
+            <label>נוסח ההזמנה</label>
+            <div id="tplTb" role="toolbar" aria-label="עיצוב הטקסט">
+              <span class="btn-group sm">
+                <button type="button" id="fUndo" title="ביטול הפעולה האחרונה (Ctrl+Z)" aria-label="ביטול" disabled>↶</button>
+                <button type="button" id="fRedo" title="החזרת הפעולה שבוטלה (Ctrl+Y)" aria-label="חזרה" disabled>↷</button>
+              </span>
+              <span class="btn-group sm">
+                <button type="button" data-f="bold" id="fB" title="מודגש"><b>מודגש</b></button>
+                <button type="button" data-f="italic" id="fI" title="נטוי"><i>נטוי</i></button>
+                <button type="button" data-f="underline" id="fU" title="קו תחתון"><u>קו תחתון</u></button>
+              </span>
+              <select id="fSize" class="select-sm" title="גודל טקסט"><option value="__m" hidden>גודל:</option><option value="0.9em">גודל: קטן</option><option value="" selected>גודל: רגיל</option><option value="1.3em">גודל: בינוני</option><option value="1.7em">גודל: גדול</option><option value="2.2em">גודל: ענק</option></select>
+              <span class="combo">
+                <button type="button" id="fFontBtn" class="select-sm" title="גופן">גופן: Varela Round</button>
+                <div class="combo-panel" hidden>
+                  <input type="search" class="combo-q" placeholder="חיפוש גופן" autocomplete="off" aria-label="חיפוש גופן">
+                  <div class="combo-list"></div>
+                </div>
+              </span>
+              <label class="color-pick" title="צבע טקסט">צבע <input type="color" id="fColor" value="#7a5a3c"></label>
+              <span class="btn-group sm">
+                <button type="button" data-a="right" title="יישור לימין">ימין</button>
+                <button type="button" data-a="center" title="יישור למרכז">מרכז</button>
+                <button type="button" data-a="left" title="יישור לשמאל">שמאל</button>
+              </span>
+              <span class="btn-group sm" title="כיוון כתיבה של הפסקה">
+                <button type="button" data-d="rtl" title="כיוון כתיבה מימין לשמאל (עברית)">ימין לשמאל</button>
+                <button type="button" data-d="ltr" title="כיוון כתיבה משמאל לימין (אנגלית)">שמאל לימין</button>
+              </span>
+              <span class="btn-group sm">
+                <button type="button" id="fLink" title="הפיכת הטקסט שנבחר לקישור">קישור</button>
+              </span>
+              <span class="btn-group sm">
+                <button type="button" id="fClean" title="הסרת כל העיצוב מהטקסט שנבחר">ניקוי עיצוב</button>
+              </span>
+              <select id="fIns" class="select-sm accent" title="שדות שמוחלפים בנתוני האורח">
+                <option value="">שדות שמורים</option>
+                <option value="{שם בהזמנה}">שם בהזמנה</option>
+                <option value="{שם פרטי}">שם פרטי</option>
+                <option value="{שם משפחה}">שם משפחה</option>
+                <option value="__forms">צורות פנייה…</option>
+                <option value="__img">תמונה…</option>
+              </select>
+            </div>
+            <div id="tplEd"></div>
           </div>
-          <div class="col"><div id="tplPrevPage"></div></div>
+          <div class="col">
+            <label>תצוגה מקדימה</label>
+            <p class="hint">(בתצוגה המקדימה - זמן הצפיה בהזמנה, אישור כמות המשתתפים וההסעות אינם נשמרים במאגר הנתונים)</p>
+            <div id="tplPrevPage"></div>
+          </div>
         </div>
       </div>
       <div class="btn-row end"><span id="tplMsgOut"></span><button class="btn-save" id="tplSave">שמירה</button></div>
@@ -229,6 +281,20 @@
     <h2 class="dlg"><span class="dlg-ic" aria-hidden="true">⚠</span><span id="discardText"></span></h2>
     <p id="discardInfo" class="box-bad"></p>
     <div class="btn-row end"><button class="btn-cancel" id="discardCancel">ביטול</button><button id="discardOk" class="btn-danger">מחיקה</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="promptDlg" hidden>
+  <div class="modal start">
+    <h2 id="promptTitle" class="dlg"></h2>
+    <p id="promptText" class="muted"></p>
+    <div id="promptRow" class="row">
+      <select id="promptPre" class="select-sm lg pre" hidden aria-label="סוג הקישור"></select>
+      <input type="text" id="promptInput" class="grow" autocomplete="off">
+    </div>
+    <div id="promptFields" class="fields two" hidden></div>
+    <p id="promptMsg" class="box-bad" hidden></p>
+    <div class="btn-row end"><button class="btn-cancel" id="promptCancel">ביטול</button><button class="btn-save" id="promptOk">אישור</button></div>
   </div>
 </div>
 
@@ -432,6 +498,122 @@
   };
   // תמונת תצוגת הקישור: shImgData = תמונה חדשה שנבחרה (dataURL), shImgDirty = עוד לא הועלתה, shImgSaved = יש תמונה שמורה בשרת (img/share.jpg). בלי תמונה שמורה מוצגת תמונת ברירת המחדל
   let shImgData = '', shImgDirty = false, shImgSaved = false;
+  // ---- עורך נוסח הדף (Quill). נטען רק כשפותחים את לשונית הנוסחים. העיצוב נשמר בתוך הטקסט (style) ומנוקה ב-sanitizeHtml לפני שמירה ותצוגה ----
+  let quill = null, quillP = null, pendingPage = null;
+  function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); }
+  function ensureQuill() {
+    if (quillP) return quillP;
+    loadCss('https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css');
+    quillP = loadScript('https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js').then(() => {
+      const A = n => Quill.import('attributors/style/' + n);
+      const Size = A('size'); Size.whitelist = ['0.9em', '1.3em', '1.7em', '2.2em'];
+      const Font = A('font'); Font.whitelist = FONT_WHITELIST;
+      const Align = A('align'); Align.whitelist = ['left', 'right', 'center', 'justify']; // כברירת מחדל Quill לא מכיר 'left' (הוא ברירת המחדל בשפות משמאל לימין)
+      const Dir = A('direction'); Dir.whitelist = ['rtl', 'ltr'];
+      [Align, Dir, A('color'), A('background'), Size, Font].forEach(a => Quill.register(a, true));
+      quill = new Quill('#tplEd', { theme: 'snow', modules: { toolbar: false }, formats: ['bold', 'italic', 'underline', 'color', 'background', 'size', 'font', 'align', 'direction', 'link'] });
+      quill.root.setAttribute('dir', 'rtl');
+      if (pendingPage != null) { setEd(pendingPage); pendingPage = null; }
+      quill.on('text-change', (d, o, src) => { if (src !== 'silent') textPreview(); });
+      // סרגל עיצוב משלנו, בעברית. הכפתורים לא גונבים את הסימון מהתיבה, והבחירה האחרונה נשמרת לשדות הבחירה
+      let last = null;
+      // בורר גופנים עם חיפוש: כל גופני Google Fonts שיש בהם עברית. בקשה אחת קלה (רק אותיות הדוגמה) כדי להציג כל גופן בצורתו, והגופן המלא נטען רק כשבוחרים אותו
+      loadCss(fontsUrl(HEB_FONTS, 'אבגדהוזחטיכלמנסעפצקרשתךםןףץ ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'));
+      // שמות בעברית לחיפוש (בנוסף לשם הלועזי). משפחת Rubik כולה: "רוביק"
+      const ALIAS = { 'Heebo': 'היבו הייבו', 'Assistant': 'אסיסטנט', 'Rubik': 'רוביק', 'Varela Round': 'וארלה ורלה ראונד ברירת מחדל', 'Secular One': 'סקולר', 'Frank Ruhl Libre': 'פרנק רוהל ריהל', 'David Libre': 'דוד דויד', 'Suez One': 'סואץ', 'Alef': 'אלף', 'Miriam Libre': 'מרים', 'Noto Sans Hebrew': 'נוטו סאנס', 'Noto Serif Hebrew': 'נוטו סריף', 'IBM Plex Sans Hebrew': 'פלקס', 'Open Sans': 'אופן סאנס', 'Arimo': 'אריימו', 'Tinos': 'טינוס', 'Karantina': 'קרנטינה', 'Amatic SC': 'אמטיק', 'Bellefair': 'בלפייר', 'Bona Nova': 'בונה נובה', 'Bona Nova SC': 'בונה נובה', 'Cardo': 'קרדו', 'Fredoka': 'פרדוקה', 'Gveret Levin': 'גברת לוין כתב יד', 'Libertinus Serif': 'ליברטינוס', 'Lunasima': 'לונסימה', 'M PLUS 1p': 'אם פלוס', 'M PLUS Rounded 1c': 'אם פלוס', 'Noto Rashi Hebrew': 'רשי רש"י', 'Playpen Sans Hebrew': 'פלייפן כתב יד', 'Solitreo': 'סוליטריאו כתב יד', 'Google Sans': 'גוגל סאנס', 'Cousine': 'קוזין', 'Cascadia Code': 'קסקדיה', 'Cascadia Mono': 'קסקדיה', 'Handjet': 'האנדג\'ט', 'Georgia': 'ג\'ורג\'יה', 'Arial': 'אריאל' };
+      const aliasOf = n => ALIAS[n] || (n.startsWith('Rubik') ? 'רוביק' : '');
+      const DEF = 'Varela Round';
+      comboInit($('.combo'), {
+        items: [{ v: '', label: 'אבג שלום', sub: 'Varela Round (ברירת מחדל)', hint: aliasOf(DEF), style: "font-family:'Varela Round', sans-serif" }]
+          .concat(FONT_WHITELIST.filter(n => n !== DEF).map(n => ({ v: n, label: 'אבג שלום', sub: n, hint: aliasOf(n), style: "font-family:'" + n + "', sans-serif" }))),
+        // פתיחה: שם הגופן הנוכחי בתיבת החיפוש, והוא מואר ברשימה
+        onOpen: () => { const f = last ? quill.getFormat(last) : quill.getFormat(); return { query: f.font || DEF, value: f.font && f.font !== DEF ? f.font : '' }; },
+        onPick: v => { if (v) ensureFonts([v]); fmt('font', v); }
+      });
+      $('#fUndo').onclick = () => { quill.focus(); quill.history.undo(); };
+      $('#fRedo').onclick = () => { quill.focus(); quill.history.redo(); };
+      const syncUndo = () => { $('#fUndo').disabled = !quill.history.stack.undo.length; $('#fRedo').disabled = !quill.history.stack.redo.length; };
+      window.syncUndo = syncUndo;
+      quill.on('editor-change', syncUndo);
+      const fmt = (n, v) => { quill.focus(); if (last) quill.setSelection(last); quill.format(n, v || false, 'user'); sync(); };
+      const sync = () => {
+        const f = quill.getFormat();
+        $('#fB').classList.toggle('on', !!f.bold); $('#fI').classList.toggle('on', !!f.italic); $('#fU').classList.toggle('on', !!f.underline);
+        const hex = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null); };
+        $('#fColor').value = hex(f.color) || hex(getComputedStyle(quill.root).color) || '#000000'; // בלי צבע מפורש: צבע הטקסט הרגיל
+        $('#fLink').classList.toggle('on', !!f.link);
+        // האם בבחירה יש כמה ערכים שונים של אותו עיצוב
+        const sel = quill.getSelection() || last, mixedSet = {};
+        if (sel && sel.length) {
+          const seen = { color: new Set(), size: new Set(), font: new Set() };
+          quill.getContents(sel.index, sel.length).ops.forEach(o => { if (typeof o.insert === 'string' && o.insert !== '\n') for (const k in seen) seen[k].add((o.attributes || {})[k] || ''); });
+          for (const k in seen) mixedSet[k] = seen[k].size > 1;
+        }
+        $('#fColor').parentElement.classList.toggle('mixed', !!mixedSet.color);
+        $('#fSize').value = mixedSet.size ? '__m' : (f.size || '');
+        $('#fFontBtn').textContent = 'גופן: ' + (mixedSet.font ? '' : (f.font || 'Varela Round')) ;
+        // יישור הוא תכונה של פסקה: נדלק רק אם כל הפסקאות הנבחרות באותו יישור (בלי יישור מפורש = מרכז)
+        const aligns = new Set(sel ? quill.getLines(sel.index, sel.length || 1).map(l => l.formats().align || 'center') : ['center']);
+        const al = aligns.size === 1 ? [...aligns][0] : null;
+        document.querySelectorAll('#tplTb [data-a]').forEach(b => b.classList.toggle('on', al === b.dataset.a));
+        // כיוון כתיבה: תכונה של פסקה, בלי כיוון מפורש = ימין לשמאל (כיוון העורך)
+        const dirs = new Set(sel ? quill.getLines(sel.index, sel.length || 1).map(l => l.formats().direction || 'rtl') : ['rtl']);
+        const dr = dirs.size === 1 ? [...dirs][0] : null;
+        document.querySelectorAll('#tplTb [data-d]').forEach(b => b.classList.toggle('on', dr === b.dataset.d));
+      };
+      quill.on('selection-change', r => { if (r) { last = r; sync(); } });
+      $('#fColor').parentElement.classList.add('mixed'); // עוד אין סמן בטקסט: ריבוע ריק במקום ערך ברירת המחדל, עד שהסמן נכנס לטקסט
+      quill.on('text-change', sync);
+      document.querySelectorAll('#tplTb button').forEach(b => b.onmousedown = e => e.preventDefault());
+      document.querySelectorAll('#tplTb [data-f]').forEach(b => b.onclick = () => fmt(b.dataset.f, !quill.getFormat()[b.dataset.f]));
+      document.querySelectorAll('#tplTb [data-d]').forEach(b => b.onclick = () => fmt('direction', b.dataset.d === 'rtl' ? false : 'ltr'));
+      document.querySelectorAll('#tplTb [data-a]').forEach(b => b.onclick = () => fmt('align', b.dataset.a === 'center' ? false : b.dataset.a));
+      $('#fSize').onchange = e => fmt('size', e.target.value);
+      $('#fColor').onchange = e => fmt('color', e.target.value);
+      $('#fClean').onclick = () => { quill.focus(); if (last) quill.setSelection(last); const r = quill.getSelection(); if (r) quill.removeFormat(r.index, r.length, 'user'); sync(); };
+      $('#fLink').onclick = async () => {
+        quill.focus(); if (last) quill.setSelection(last);
+        const r = quill.getSelection();
+        if (!r || !r.length) return warnDlg('בחרו קודם את הטקסט שיהפוך לקישור', { cancel: false, ok: 'הבנתי' });
+        const cur = quill.getFormat(r).link || '';
+        const u = await promptDlg({ title: 'קישור', text: 'בחרו סוג והקלידו או הדביקו את הכתובת. שדה ריק מסיר את הקישור.', value: cur, placeholder: 'example.com', dir: 'ltr',
+          prefixes: ['http://', 'https://', 'mailto:', 'sms:', 'tel:'], defaultPrefix: 'https://', // סדר אלפביתי, וברירת המחדל https
+          validate: v => {
+            if (!v) return '';
+            if (/\s/.test(v)) return 'הכתובת לא יכולה להכיל רווחים';
+            if (/^tel:|^sms:/.test(v)) return /^(tel|sms):\+?[\d()-]{3,}$/.test(v) ? '' : 'מספר טלפון: ספרות, ובתחילה אפשר +';
+            if (/^mailto:/.test(v)) return /^mailto:[^@]+@[^@]+\.[^@]+$/.test(v) ? '' : 'כתובת מייל לא תקינה';
+            return /^https?:\/\/[^/.]+\.[^/]+/.test(v) ? '' : 'כתובת אתר לא תקינה (למשל example.com)';
+          } });
+        if (u === null) return;
+        quill.setSelection(r); quill.format('link', u || false, 'user'); sync();
+      };
+      const ins = t => { quill.focus(); const r = quill.getSelection(true); quill.insertText(r.index, t, 'user'); quill.setSelection(r.index + t.length); };
+      const forms = async () => {
+        const v = await promptDlg({ title: 'צורות פנייה', text: 'יש לכתוב את המילה בארבע ההטיות.\n(הצורה המתאימה תופיע בהזמנה בהתאם לבחירתכם בשדה "נוסח הפניה" שבלשוניות שליחת הזמנות והוספת אנשי קשר).', ok: 'הוספה',
+          fields: [{ label: 'יחיד', placeholder: 'היקר' }, { label: 'יחידה', placeholder: 'היקרה' }, { label: 'רבים', placeholder: 'היקרים' }, { label: 'רבות', placeholder: 'היקרות' }],
+          validate: a => a.every(Boolean) ? '' : 'יש למלא את כל ארבע ההטיות' });
+        if (v !== null) { if (last) quill.setSelection(last); ins('{' + v.join('|') + '}'); }
+      };
+      const pic = async () => {
+        const v = await promptDlg({ title: 'תמונה', text: 'שם קובץ התמונה, כפי שהוא בתיקיית img של האירוע (למשל invitation.jpg). הקובץ עצמו צריך להיות בתיקייה.', placeholder: 'invitation.jpg', dir: 'ltr', ok: 'הוספה',
+          validate: x => /^[^\s{}|\\/]+\.(jpe?g|png|webp|gif)$/i.test(x) ? '' : 'שם קובץ תקין, בלי רווחים, שמסתיים ב-jpg, png, webp או gif' });
+        if (v !== null) { if (last) quill.setSelection(last); ins('{' + v + '}'); }
+      };
+      $('#fIns').onchange = e => { const v = e.target.value; e.target.value = ''; if (v === '__img') pic(); else if (v === '__forms') forms(); else if (v) { if (last) quill.setSelection(last); ins(v); } };
+    });
+    return quillP;
+  }
+  function setEd(html) { ensureFonts(fontsInHtml(html)); quill.setContents(quill.clipboard.convert({ html }), 'silent'); quill.history.clear(); if (window.syncUndo) window.syncUndo(); }
+  // הנוסח לעורך: HTML נטען כמו שהוא, ונוסח ישן בסימונים (**, *, !!) מומר
+  function setPageEditor(page) {
+    const html = isHtmlTpl(page) ? page : legacyToHtml(page || DEFAULT_PAGE);
+    if (quill) setEd(html); else { pendingPage = html; ensureQuill().then(textPreview); }
+  }
+  const pageVal = () => {
+    if (!quill) return pendingPage != null ? sanitizeHtml(pendingPage) : (settings && settings.page) || '';
+    return quill.getText().trim() ? sanitizeHtml(quill.root.innerHTML) : '';
+  };
   function textPreview() {
     // אורח לדוגמה, אותו אחד בהודעת הוואטסאפ ובדף ההזמנה, גם כשהרשימה ריקה
     const sample = { display: 'אבי', first: 'אבי', last: 'כהן', form: 'יחיד', id: 'example' };
@@ -463,7 +645,7 @@
   }
   function sendTpl() {
     const f = $('#tplFrame');
-    if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'tpl', page: $('#tplPage').value }, location.origin);
+    if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'tpl', page: pageVal(), shuttles: shuttleDefs.map(x => ({ name: x.name })) }, location.origin);
   }
   window.addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
@@ -474,7 +656,7 @@
   function fillTextTab() {
     $('#textTab').hidden = !settings || !!CONFIG.pageTemplate || !!CONFIG.messageTemplate;
     if (!settings) return;
-    $('#tplPage').value = settings.page; $('#tplMsg').value = settings.message;
+    setPageEditor(settings.page); $('#tplMsg').value = settings.message;
     // כותרת ותיאור מהגיליון, ואם ריק: הערכים שב-config.js
     const sh = CONFIG.share || {}, ss = settings.share || {};
     $('#shTitle').value = ss.title || sh.title || CONFIG.title || '';
@@ -534,13 +716,13 @@
     try { shImgData = await fitShareImage(f); shImgDirty = true; $('#shImgMsg').textContent = 'התמונה תוחלף בשמירה'; syncShImg(); textPreview(); }
     catch (err) { $('#shImgMsg').textContent = '⚠️ לא ניתן לקרוא את הקובץ'; }
   };
-  $('#tplPage').oninput = $('#tplMsg').oninput = $('#shTitle').oninput = $('#shDesc').oninput = textPreview;
+  $('#tplMsg').oninput = $('#shTitle').oninput = $('#shDesc').oninput = textPreview;
   $('#tplSave').onclick = async () => {
     const out = $('#tplMsgOut'); out.textContent = 'שומר…';
     try {
-      const r = await call('saveSettings', { page: $('#tplPage').value, message: $('#tplMsg').value, shareTitle: $('#shTitle').value, shareDescription: $('#shDesc').value, shareImage: shImgDirty ? shImgData.split(',')[1] : '' });
+      const r = await call('saveSettings', { page: pageVal(), message: $('#tplMsg').value, shareTitle: $('#shTitle').value, shareDescription: $('#shDesc').value, shareImage: shImgDirty ? shImgData.split(',')[1] : '' });
       if (!r.ok) throw new Error(r.error);
-      settings = { page: $('#tplPage').value, message: $('#tplMsg').value, share: { title: $('#shTitle').value, description: $('#shDesc').value } };
+      settings = { page: pageVal(), message: $('#tplMsg').value, share: { title: $('#shTitle').value, description: $('#shDesc').value } };
       const imgMsg = r.image === 'uploaded' ? '✔ נשמר. התמונה והתצוגה מתעדכנות באתר תוך דקה או שתיים'
         : r.image === 'no_token' ? '✔ נשמר, אבל התמונה לא הועלתה: חסרה הגדרה בשרת (טוקן עם הרשאת כתיבה לקבצים, ושם האירוע)'
         : r.image === 'too_big' ? '✔ נשמר, אבל התמונה גדולה מדי'

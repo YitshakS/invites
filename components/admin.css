@@ -1,7 +1,7 @@
 /* רכיבים של דף הניהול בלבד. נטען מ-admin.html, ולא מדף ההזמנה (הרכיבים המשותפים לשניהם ב-components.css).
    לפני שכותבים משהו חדש בדף הניהול, בודקים כאן מה כבר קיים:
    panel (כרטיס) · fold + phead (בלוק הצג/הסתר) · help-text + lines (טקסט הוראות) · note.info/warn (הודעה צבעונית)
-   overlay + modal + dlg + box-bad (חלון דיאלוג) · row + grow + muted (שורת פריטים) · stats (כרטיס סיכום)
+   overlay + modal + dlg + box-bad (חלון דיאלוג: warnDlg להודעה, promptDlg לשדה הקלדה, ב-admin.js) · row + grow + muted (שורת פריטים) · stats (כרטיס סיכום)
    pill/ok/no (תגית סטטוס) · field + fields (שדה עם לייבל) · stage (כרטיס פנימי בטופס) · split + hint (שני טורים והסבר)
    ההתנהגות של הרכיבים (לשוניות, הצג/הסתר, חלון אזהרה) ב-admin.js באותה תיקייה. */
 
@@ -31,6 +31,8 @@
 /* חלון דיאלוג (מחיקה, אזהרה): כותרת עם סמל, וקופסת הסבר אדומה */
 .modal.start { text-align: start; }
 .modal h2.dlg { font-size: 1.1rem; margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+.modal.start p { white-space: pre-line; }  /* \n בטקסט החלון יורד שורה */
+.modal.start p, .modal.start .row, .modal.start .fields { margin: 0 0 8px; }
 .dlg-ic { color: var(--bad); font-size: 1.5rem; line-height: 1; }
 .box-bad { margin: 0 0 8px; background: #fde3e2; border-radius: 8px; padding: 8px 10px; }
 
@@ -38,6 +40,7 @@
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row.end { justify-content: flex-end; }
 .row.center { justify-content: center; }
+.row.ltr { direction: ltr; }
 .grow { flex: 1 1 130px !important; min-width: 0; }
 .muted { color: var(--muted); }
 
@@ -68,6 +71,8 @@
 
 /* שדה עם לייבל גלוי מעליו. field בודד (הסעות), fields רשת של שדות (הוספת אנשי קשר) */
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.fields.two { grid-template-columns: 1fr 1fr; }
+.fields[hidden] { display: none; }
 .fields input, .fields select, .field > input { width: 100%; }
 .fields label, .field label, .field .lbl { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 2px; }
 .field label.chk { font-size: 1rem; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }

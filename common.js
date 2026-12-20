@@ -7,7 +7,7 @@ const FORM_WORDS = {
 
 // ---------- אירוע ----------
 // האירוע נקבע לפי e= בכתובת. ההגדרות והתמונות שלו יושבות ב-events/<e>/
-const DEFAULT_PAGE = '**{שם בהזמנה} {היקר|היקרה|היקרים|היקרות}**\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן}\nעל שמחת האירוע שלנו\n\nשתתקיים בעז"ה\n*תאריך האירוע\nשעת האירוע\nמקום האירוע*';
+const DEFAULT_PAGE = '**{שם בהזמנה} {היקר|היקרה|היקרים|היקרות}**\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן}\nעל שמחת האירוע שלנו\n\nשתתקיים בעז"ה\n*תאריך האירוע\nשעת האירוע\nמקום האירוע*\n\n!!על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}!!';
 // כתובת השורש של האתר (לפי המקום שממנו נטען הקובץ הזה). עובד גם מדף עטיפה שיושב ב-events/<אירוע>/
 const ROOT = new URL('.', document.currentScript.src).href;
 let EVENT = '', EVENT_DIR = '';
@@ -66,11 +66,97 @@ function fillTemplate(tpl, vars) {
 }
 
 // נוסח הדף: **טקסט** כותרת, *טקסט* מודגש, [טקסט](כתובת) קישור, {שם-קובץ.jpg} תמונה מתיקיית img של האירוע (מזוהה לפי הסיומת), שורה ריקה פסקה חדשה
+// ---------- נוסח דף ההזמנה ----------
+const HEB_FONTS = [
+  'Heebo', 'Assistant', 'Rubik', 'Varela Round', 'Secular One', 'Frank Ruhl Libre',
+  'David Libre', 'Suez One', 'Alef', 'Miriam Libre', 'Noto Sans Hebrew', 'Noto Serif Hebrew',
+  'IBM Plex Sans Hebrew', 'Open Sans', 'Arimo', 'Tinos', 'Karantina', 'Amatic SC',
+  'Bellefair', 'Bona Nova', 'Bona Nova SC', 'Cardo', 'Fredoka', 'Gveret Levin',
+  'Libertinus Serif', 'Lunasima', 'M PLUS 1p', 'M PLUS Rounded 1c', 'Noto Rashi Hebrew', 'Playpen Sans Hebrew',
+  'Solitreo', 'Google Sans', 'Cousine', 'Cascadia Code', 'Cascadia Mono', 'Handjet',
+  'Rubik 80s Fade', 'Rubik Beastly', 'Rubik Broken Fax', 'Rubik Bubbles', 'Rubik Burned', 'Rubik Dirt',
+  'Rubik Distressed', 'Rubik Doodle Shadow', 'Rubik Doodle Triangles', 'Rubik Gemstones', 'Rubik Glitch', 'Rubik Glitch Pop',
+  'Rubik Iso', 'Rubik Lines', 'Rubik Maps', 'Rubik Marker Hatch', 'Rubik Maze', 'Rubik Microbe',
+  'Rubik Moonrocks', 'Rubik Pixels', 'Rubik Puddles', 'Rubik Scribble', 'Rubik Spray Paint', 'Rubik Storm',
+  'Rubik Vinyl', 'Rubik Wet Paint'
+]; // כל הגופנים של Google Fonts שיש בהם עברית (62), הנפוצים קודם והדקורטיביים בסוף
+const FONT_WHITELIST = HEB_FONTS.concat(['Georgia', 'Arial']);
+const fontsLoaded = new Set();
+function fontsUrl(names, text) {
+  return 'https://fonts.googleapis.com/css2?' + names.map(n => 'family=' + encodeURIComponent(n).replace(/%20/g, '+')).join('&') + '&display=swap' + (text ? '&text=' + encodeURIComponent(text) : '');
+}
+// טוען מ-Google Fonts רק גופנים מהרשימה הסגורה (שם הגופן נכנס לכתובת, ולכן רק מה שברשימה)
+function ensureFonts(names) {
+  const n = [...new Set(names)].filter(x => HEB_FONTS.includes(x) && !fontsLoaded.has(x));
+  if (!n.length) return;
+  n.forEach(x => fontsLoaded.add(x));
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = fontsUrl(n); document.head.append(l);
+}
+const fontsInHtml = html => { const o = []; String(html || '').replace(/font-family:\s*(?:&quot;|["'])?([^;"'&<]+)/g, (m, f) => o.push(f.trim())); return o; };
+// שני פורמטים: HTML (נערך בעורך הוויזואלי, Quill) ופורמט ישן בסימונים (**, *, !!) שממשיך לעבוד ומומר ל-HTML בעורך בפתיחה הראשונה
+const isHtmlTpl = t => /^\s*<(p|h[1-6]|div|ul|ol|span|strong|br)[\s>\/]/i.test(String(t || ''));
+const ASK_SENTENCE = 'על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}';
+const PURIFY_SRC = 'https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js';
+// טעינה מוקדמת: דף ההזמנה ממתין לה לפני הציור הראשון
+const purifyReady = (typeof DOMPurify !== 'undefined' ? Promise.resolve() : loadScript(PURIFY_SRC)).then(setupPurify, () => null);
+let purifyOk = false;
+function setupPurify() {
+  if (typeof DOMPurify === 'undefined') return;
+  // עיצוב בתוך הטקסט (style): רק מאפיינים ידועים וערכים בטוחים, בלי url() וכד'
+  const OK_PROPS = ['color', 'background-color', 'font-size', 'font-family', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'direction'];
+  const OK_VAL = /^[#\w\s.,%()'"+-]+$/;
+  DOMPurify.addHook('afterSanitizeAttributes', node => {
+    if (node.hasAttribute && node.hasAttribute('style')) {
+      const kept = node.getAttribute('style').split(';').map(d => d.split(':')).filter(a => a.length === 2)
+        .map(a => [a[0].trim().toLowerCase(), a[1].trim()])
+        .filter(([k, v]) => OK_PROPS.includes(k) && OK_VAL.test(v) && !/url|expression|import|javascript/i.test(v) && (k !== 'font-family' || FONT_WHITELIST.includes(v.replace(/["']/g, '').trim())));
+      if (kept.length) node.setAttribute('style', kept.map(a => a.join(': ')).join('; ')); else node.removeAttribute('style');
+    }
+    if (node.nodeName === 'A') {
+      // אתרים נפתחים בלשונית חדשה. טלפון, מייל ו-sms פותחים אפליקציה, ולשונית חדשה עלולה להישאר ריקה
+      if (/^https?:/i.test(node.getAttribute('href') || '')) { node.setAttribute('target', '_blank'); node.setAttribute('rel', 'noopener'); }
+      else { node.removeAttribute('target'); node.removeAttribute('rel'); }
+    }
+    if (node.nodeName === 'IMG') node.setAttribute('class', 'pic');
+  });
+  purifyOk = true;
+}
+// ניקוי HTML לפני תצוגה או שמירה. אם הספרייה לא נטענה: טקסט בלבד, בלי שום תגית (בטוח)
+function sanitizeHtml(html) {
+  if (!purifyOk) { const d = document.createElement('div'); d.innerHTML = String(html || ''); return esc(d.textContent); }
+  return DOMPurify.sanitize(String(html || ''), {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'span', 'a', 'h1', 'h2', 'h3', 'img'],
+    ALLOWED_ATTR: ['style', 'href', 'target', 'rel', 'src', 'alt']
+  });
+}
+// נוסח בפורמט הישן ל-HTML של העורך. נוסח שאין בו !!...!! מקבל בסוף את משפט השאלה האדום (כמו שהוצג עד כה)
+function legacyToHtml(tpl) {
+  const T = '#7a5a3c';
+  const rich = s => esc(s)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/!!([^!]+)!!/g, '<strong style="color: #c62828">$1</strong>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong style="color: ' + T + '; font-size: 1.7em">$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<strong style="color: ' + T + '">$1</strong>');
+  let t = String(tpl || '').trim();
+  if (t && t.indexOf('!!') < 0) t += '\n\n!!' + ASK_SENTENCE + '!!';
+  return t.split(/\n{2,}/).filter(Boolean).map(p => '<p>' + rich(p).replace(/\n/g, '<br>') + '</p>').join('');
+}
 function pageHtml(tpl, vars) {
   const pic = src => (/^(https?:)?\/\//.test(src) ? src : EVENT_DIR + 'img/' + src);
+  const IMG = /\{\s*([^{}\s|]+\.(?:jpe?g|png|webp|gif))\s*\}/gi;
+  if (isHtmlTpl(tpl)) {
+    const safe = {};
+    Object.keys(vars).forEach(k => { safe[k] = typeof vars[k] === 'string' ? esc(vars[k]) : vars[k]; });
+    // עיצוב חלקי בתוך שדה ({שם ב<b>הזמנה</b>}) שובר אותו: מסירים את התגיות מתוך הסוגריים לפני ההחלפה
+    const joined = tpl.replace(/\{([^{}]*)\}/g, (m, k) => '{' + k.replace(/<[^>]*>/g, '') + '}');
+    const out = sanitizeHtml(fillTemplate(joined, safe).replace(IMG, (m, src) => '<img src="' + esc(pic(src)) + '" alt="">'));
+    ensureFonts(fontsInHtml(out));
+    return out;
+  }
   const rich = s => esc(s)
-    .replace(/\{\s*([^{}\s|]+\.(?:jpe?g|png|webp|gif))\s*\}/gi, (m, src) => '<img class="pic" src="' + pic(src) + '" alt="">')
+    .replace(IMG, (m, src) => '<img class="pic" src="' + pic(src) + '" alt="">')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a target="_blank" rel="noopener" href="$2">$1</a>')
+    .replace(/!!([^!]+)!!/g, '<span class="ask">$1</span>')
     .replace(/\*\*([^*]+)\*\*/g, '<span class="ttl">$1</span>')
     .replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
   return fillTemplate(tpl, vars).trim().split(/\n{2,}/).filter(Boolean)
@@ -206,6 +292,49 @@ document.addEventListener('click', e => {
   inp.value = Math.min(max, Math.max(min, (Number(inp.value) || 0) + Number(b.dataset.step)));
   inp.dispatchEvent(new Event('input', { bubbles: true }));
 });
+
+// רשימה נפתחת עם חיפוש (combo). root = אלמנט .combo שמכיל כפתור פתיחה, ו-.combo-panel עם .combo-q (חיפוש) ו-.combo-list.
+// o: items [{v (ערך, '' = ברירת מחדל), label, sub (כיתוב משני), hint (מילות חיפוש נוספות), style}], onPick(v), onOpen() => {query, value} (מה להציג בחיפוש ואיזה פריט להאיר בפתיחה)
+// חיצים מזיזים את ההארה, Enter בוחר, Escape וקליק בחוץ סוגרים, ובפתיחה הרשימה גלולה לפריט הנוכחי.
+function comboInit(root, o) {
+  const btn = root.querySelector(':scope > button'), panel = root.querySelector('.combo-panel'), q = root.querySelector('.combo-q'), list = root.querySelector('.combo-list');
+  list.innerHTML = o.items.map((it, i) => '<button type="button" data-i="' + i + '"' + (it.style ? ' style="' + esc(it.style) + '"' : '') + '>' + esc(it.label || '') + (it.sub ? ' <small>' + esc(it.sub) + '</small>' : '') + '</button>').join('');
+  const btns = [...list.querySelectorAll('button')];
+  const shown = () => btns.filter(b => !b.hidden);
+  const setAct = (b, center) => {
+    list.querySelectorAll('button.on').forEach(x => x.classList.remove('on'));
+    if (!b) return;
+    b.classList.add('on');
+    if (center) list.scrollTop = b.offsetTop - list.clientHeight / 2 + b.offsetHeight / 2;
+    else if (b.offsetTop < list.scrollTop) list.scrollTop = b.offsetTop;
+    else if (b.offsetTop + b.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = b.offsetTop + b.offsetHeight - list.clientHeight;
+  };
+  const close = () => { panel.hidden = true; };
+  const filter = () => {
+    const t = q.value.trim().toLowerCase();
+    btns.forEach((b, i) => { const it = o.items[i]; b.hidden = !!t && !(((it.sub || it.label || '') + ' ' + (it.hint || '')).toLowerCase().includes(t)); });
+    setAct(shown()[0]);
+  };
+  btn.onclick = () => {
+    if (!panel.hidden) return close();
+    panel.hidden = false;
+    btns.forEach(b => { b.hidden = false; });
+    const cur = o.onOpen ? o.onOpen() : { query: '', value: null };
+    q.value = cur.query || '';
+    setAct(btns.find((b, i) => o.items[i].v === cur.value), true);
+    q.focus(); q.select();
+  };
+  q.oninput = filter;
+  q.onkeydown = e => {
+    const l = shown(), i = l.findIndex(b => b.classList.contains('on'));
+    if (e.key === 'ArrowDown') { e.preventDefault(); setAct(l[Math.min(l.length - 1, i + 1)]); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(l[Math.max(0, i - 1)]); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (l[i]) l[i].click(); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+  };
+  document.addEventListener('mousedown', e => { if (!root.contains(e.target)) close(); });
+  btns.forEach((b, i) => b.onclick = () => { o.onPick(o.items[i].v); close(); });
+}
 
 // כפתור אייקון (מחיקה, צפיה). cls: danger (אדום) או info (כחול). extra: מחלקה נוספת כ-hook לקוד. attrs: מאפיינים נוספים
 const ICONS = {

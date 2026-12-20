@@ -4,10 +4,11 @@ let saved = null;
 // תצוגה מקדימה למנהל: דורשת סיסמת ניהול שמורה בדפדפן. בלעדיה הדף פועל כרגיל ורושם צפיה.
 let adminToken = '', PREVIEW = false;
 // תצוגה מקדימה חיה של נוסח לא שמור, מתוך לשונית "נוסחים" בדף הניהול (הדף רץ בתוך iframe ומקבל את הנוסח בהודעה)
-let tplOverride = null, lastG = null;
+let tplOverride = null, shuttlesOverride = null, lastG = null; // shuttlesOverride: ההסעות שהוגדרו באירוע, לתצוגה עם אורח לדוגמה
 window.addEventListener('message', e => {
   if (!PREVIEW || e.origin !== location.origin || !e.data || e.data.type !== 'tpl') return;
   tplOverride = String(e.data.page || '');
+  if (Array.isArray(e.data.shuttles)) shuttlesOverride = e.data.shuttles.map(s => ({ name: String(s.name), left: null }));
   if (lastG) render(lastG);
 });
 
@@ -31,14 +32,17 @@ function render(g) {
   }[g.form] || { see1: 'נשמח לראותך', seeN: 'נשמח לראותכם' };
   saved = g.count;
   // הסעות (מוגדרות בלוח הניהול): לכל הסעה, מספר הנוסעים שהמוזמן בחר. ריק = לא ענה, 0 = לא מעוניין
-  const shuttles = g.shuttles || [], mine = g.mine || {};
+  const shuttles = shuttlesOverride || g.shuttles || [], mine = g.mine || {};
   const mineN = s => (mine[s.name] === '' || mine[s.name] == null ? 0 : Number(mine[s.name]));
   const answered = shuttles.some(s => mine[s.name] !== '' && mine[s.name] != null);
   lastG = g;
+  // בתצוגה מקדימה נוסח ריק מוצג ריק (המנהל מחק הכל, וביטול בעורך מחזיר). רק האורחים מקבלים את ברירת המחדל
+  const tpl = tplOverride != null ? tplOverride : (CONFIG.pageTemplate || g.pageTemplate || DEFAULT_PAGE);
   app.innerHTML =
-    (PREVIEW ? '<div class="banner"><b>תצוגה מקדימה בלבד!</b> הצפיה בהזמנה ואישור כמות המשתתפים אינם נשמרים במאגר הנתונים</div>' : '') +
-    pageHtml(tplOverride != null ? (tplOverride || DEFAULT_PAGE) : (CONFIG.pageTemplate || g.pageTemplate || DEFAULT_PAGE), guestVars(g)) +
-    '<p class="ask">על מנת שנוכל להיערך נשמח ' + w.confirm + '</p>' +
+    (PREVIEW && new URLSearchParams(location.search).get('sample') !== '1' ? '<div class="banner"><b>תצוגה מקדימה</b><br>(בתצוגה המקדימה - זמן הצפיה בהזמנה, אישור כמות המשתתפים וההסעות אינם נשמרים במאגר הנתונים)</div>' : '') +
+    (PREVIEW && !tpl ? '<div class="banner"><b>הנוסח ריק.</b><br>אם תשמרו כך, האורחים יראו את נוסח ברירת המחדל</div>' : '') +
+    pageHtml(tpl, guestVars(g)) +
+    (tpl && !isHtmlTpl(tpl) && tpl.indexOf('!!') < 0 ? '<p class="ask">על מנת שנוכל להיערך נשמח ' + w.confirm + '</p>' : '') + // נוסחים ישנים בלי !!...!!: המשפט הקבוע, עד שיעבור לנוסח
     stepperHtml({ id: 'count', label: 'כמות המשתתפים', min: 0, max: 50, value: g.count == null ? '' : g.count }) +
     (shuttles.length ? '<div class="tr" id="trBox" hidden><span>מעוניינים בהסעה?</span>' +
       '<label><input type="radio" name="tr" value="כן"' + (shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> כן</label>' +
@@ -203,8 +207,9 @@ function render(g) {
   try { adminToken = localStorage.getItem(tokenKey()) || ''; } catch (e) {}
   // sample=1: תצוגה מקדימה עם אורח לדוגמה (אבי כהן), בלי לטעון אורח מהשרת. משמשת את לשונית "נוסחים"
   const SAMPLE = new URLSearchParams(location.search).get('sample') === '1';
-  PREVIEW = SAMPLE || (new URLSearchParams(location.search).get('preview') === '1' && !!adminToken);
+  PREVIEW = SAMPLE || (new URLSearchParams(location.search).get('preview') === '1' && (!!adminToken || !CONFIG.API_URL)); // באירוע דמו (בלי שרת) אין כניסת מנהל, ותצוגה מקדימה מותרת
   if (!id && !SAMPLE) return notFound();
+  await purifyReady; // ספריית הניקוי של נוסח ה-HTML
   try {
     const g = SAMPLE ? { ok: true, display: 'אבי', first: 'אבי', last: 'כהן', form: 'יחיד', count: null }
       : PREVIEW ? await api('preview', { token: adminToken, id }) : await getInvitation(id);

@@ -1,6 +1,6 @@
 /* רכיבים משותפים לדף ההזמנה ולדף הניהול. נטען מ-style.css.
    כל רכיב מוגדר כאן פעם אחת, והקוד שמייצר את ה-HTML שלו נמצא ב-common.js.
-   לפני שכותבים משהו חדש, בודקים כאן מה כבר קיים: stepper (שדה מספר) · icon-btn (כפתור אייקון) · btn-save/add/clear/cancel/danger/ok (כפתורים לפי תפקיד) · btn-with-icon · btn-row (שורת כפתורים) · tab-row (שורת לשוניות).
+   לפני שכותבים משהו חדש, בודקים כאן מה כבר קיים: stepper (שדה מספר) · icon-btn (כפתור אייקון) · btn-save/add/clear/cancel/danger/ok (כפתורים לפי תפקיד) · btn-with-icon · btn-row (שורת כפתורים) · tab-row (שורת לשוניות) · btn-group (כפתורים מחוברים עם מצב דלוק) · select-sm (רשימה/כפתור נפתח קטן עם חץ) · color-pick (בורר צבע, כולל מצב מעורב) · combo (רשימה נפתחת עם חיפוש וניווט בחיצים, comboInit ב-common.js).
    רכיבים של דף הניהול בלבד: admin.css ו-admin.js. */
 
 /* שדה מספר עם כפתורי + ו- (stepper). כפתורי + ו- הם כפתורי אייקון: אותו גובה, מסגרת ועיגול כמו כפתור רגיל, והצבע (אדום/ירוק) הוא ההבדל היחיד.
@@ -67,3 +67,41 @@ button.icon-btn.overlay { width: 40px; height: 40px; padding: 0; border-radius: 
 /* שורת לשוניות: כפתורים בחלקים שווים, והפעיל מקבל btn-save. המעבר ביניהן ב-bindTabs (admin.html) */
 .tab-row { display: flex; gap: 6px; margin-bottom: 10px; }
 .tab-row button { flex: 1; }
+
+/* כפתורים מחוברים (קבוצה אחת). .on = המצב הדלוק. .sm = גובה קטן לסרגלים */
+.btn-group { display: inline-flex; }
+.btn-group > button { border-radius: 0; margin-inline-start: -1px; background: #fff; }
+.btn-group > button:first-child { border-radius: 0 8px 8px 0; margin-inline-start: 0; }
+.btn-group > button:last-child { border-radius: 8px 0 0 8px; }
+.btn-group > button:only-child { border-radius: 8px; }
+.btn-group > button:disabled { opacity: .45; cursor: default; }
+.btn-group > button.on { background: var(--accent); color: #fff; border-color: var(--accent); position: relative; }
+.btn-group.sm > button { min-height: 30px; font-size: .82rem; padding: 0 .7em; }
+
+/* רשימה נפתחת קטנה: מתאים ל-select ולכפתור שפותח חלונית. החץ מצויר ב-CSS ולכן אחיד בכולם. .accent = גרסה מודגשת בצבע הראשי */
+.select-sm { -webkit-appearance: none; appearance: none; min-height: 30px; font-size: .82rem; padding: 0 .6em; padding-inline-end: 1.9em; border-radius: 8px; text-align: start;
+  background-repeat: no-repeat; background-position: left .6em center; background-size: .7em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.select-sm.accent { border-color: var(--accent); color: var(--accent-dark); font-weight: bold;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237a5a3c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.select-sm.lg { min-height: 40px; font-size: 1rem; }  /* בגודל תיבת טקסט רגילה (בתוך חלון) */
+.select-sm.pre { min-width: 8.5em; direction: ltr; padding: 0 .6em 0 1.9em; }  /* רשימת תחיליות של כתובת (LTR, החץ בצד שמאל) */
+
+/* בורר צבע עם תווית. .mixed = בבחירה יש כמה צבעים: תיבה לבנה ריקה באותו גודל (נשארת לחיצה) */
+.color-pick { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: normal; color: var(--ink); }
+.color-pick input[type=color] { width: 30px; height: 30px; padding: 2px; border-radius: 8px; }
+.color-pick.mixed input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-pick.mixed input { -webkit-appearance: none; appearance: none; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; background: #fff; }
+.color-pick.mixed input::-webkit-color-swatch { background: #fff !important; border: 0 !important; }
+.color-pick.mixed input::-moz-color-swatch { background: #fff !important; border: 0 !important; }
+
+/* רשימה נפתחת עם חיפוש (combo): כפתור (select-sm) שפותח חלונית עם תיבת חיפוש ורשימת פריטים. הקוד: comboInit ב-common.js.
+   כל פריט הוא כפתור עם כיתוב ראשי ו-small משני. .on = הפריט המואר (החצים והפתיחה) */
+.combo { position: relative; }
+.combo-panel { position: absolute; z-index: 20; top: 34px; inset-inline-start: 0; width: 280px; max-width: 80vw; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); padding: 8px; }
+.combo-panel[hidden] { display: none; }
+.combo-q { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.combo-list { max-height: 260px; overflow: auto; position: relative; }
+.combo-list button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: 6px; background: none; min-height: 34px; padding: 2px 8px; font-size: 1.05rem; text-align: start; }
+.combo-list button:hover, .combo-list button.on { background: #efe7dc; }
+.combo-list button small { font-size: .7rem; color: var(--muted); font-family: system-ui, sans-serif; }
