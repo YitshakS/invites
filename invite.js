@@ -37,10 +37,11 @@ function render(g) {
   const answered = shuttles.some(s => mine[s.name] !== '' && mine[s.name] != null);
   lastG = g;
   // בתצוגה מקדימה נוסח ריק מוצג ריק (המנהל מחק הכל, וביטול בעורך מחזיר). רק האורחים מקבלים את ברירת המחדל
-  const tpl = tplOverride != null ? tplOverride : (CONFIG.pageTemplate || g.pageTemplate || DEFAULT_PAGE);
+  const tpl = tplOverride != null ? tplOverride : (CONFIG.pageTemplate || g.pageTemplate || '');
+  if (!tpl && !PREVIEW) return notFound(); // אין נוסח שמור: לא מציגים ברירת מחדל לאורחים
   app.innerHTML =
     (PREVIEW && new URLSearchParams(location.search).get('sample') !== '1' ? '<div class="banner"><b>תצוגה מקדימה</b><br>(בתצוגה המקדימה - זמן הצפיה בהזמנה, אישור כמות המשתתפים וההסעות אינם נשמרים במאגר הנתונים)</div>' : '') +
-    (PREVIEW && !tpl ? '<div class="banner"><b>הנוסח ריק.</b><br>אם תשמרו כך, האורחים יראו את נוסח ברירת המחדל</div>' : '') +
+    (PREVIEW && !tpl ? '<div class="banner"><b>הנוסח ריק.</b><br>יש לכתוב נוסח לפני השמירה והשליחה</div>' : '') +
     pageHtml(tpl, guestVars(g)) +
     (tpl && !isHtmlTpl(tpl) && tpl.indexOf('!!') < 0 ? '<p class="ask">על מנת שנוכל להיערך נשמח ' + w.confirm + '</p>' : '') + // נוסחים ישנים בלי !!...!!: המשפט הקבוע, עד שיעבור לנוסח
     stepperHtml({ id: 'count', label: 'כמות המשתתפים', min: 0, max: 50, value: g.count == null ? '' : g.count }) +

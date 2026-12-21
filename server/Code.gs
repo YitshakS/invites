@@ -15,9 +15,8 @@ const DT_FORMAT = 'dd/mm/yyyy hh:mm:ss'; // תאריך ושעה (עם דקות �
 const FORMS = ['יחיד', 'יחידה', 'רבים', 'רבות'];
 const EDITABLE = { table: COL.TABLE, first: COL.FIRST, last: COL.LAST, display: COL.DISPLAY, form: COL.FORM, note: COL.NOTE };
 
-// נוסחי ברירת מחדל. מילים שמורות: {שם בהזמנה} {שם פרטי} {שם משפחה}, ובוואטסאפ גם {קישור}. {א|ב|ג|ד} = ארבע צורות לפי נוסח הפניה
-const DEFAULT_PAGE = '**{שם בהזמנה} {היקר|היקרה|היקרים|היקרות}**\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן}\nעל שמחת האירוע שלנו\n\nשתתקיים בעז"ה\n*תאריך האירוע\nשעת האירוע\nמקום האירוע*';
-const DEFAULT_MESSAGE = '{שם בהזמנה} {היקר|היקרה|היקרים|היקרות},\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן} על שמחת האירוע שלנו\nפרטים נוספים ואישור הגעה בקישור:\n{קישור}';
+// מילים שמורות בנוסחים: {שם בהזמנה} {שם פרטי} {שם משפחה}, ובוואטסאפ גם {קישור}. {א|ב|ג|ד} = ארבע צורות לפי נוסח הפנייה (יחיד, יחידה, רבים, רבות).
+// אין נוסחי ברירת מחדל בשרת: הם טקסט התחלתי בלוח הניהול בלבד, ואי אפשר לשמור או לשלוח כשהנוסח ריק.
 
 function setup() {
   const p = PropertiesService.getScriptProperties();
@@ -31,7 +30,7 @@ function setup() {
   sh.getRange(2, COL.VIEWED, sh.getMaxRows() - 1, 1).setNumberFormat(DT_FORMAT);
   sh.getRange(2, COL.SENT, sh.getMaxRows() - 1, 1).setNumberFormat(DT_FORMAT);
   const t = readTemplates_();
-  if (!settings_().getRange('B3').getValue()) saveTemplates_(t.page, t.message);
+  if (!settings_().getRange('A3').getValue()) saveTemplates_(t.page, t.message); // רק יוצר את התוויות. הנוסחים נשארים ריקים עד שהמנהל כותב אותם
   Logger.log('ADMIN_TOKEN = ' + p.getProperty('ADMIN_TOKEN'));
 }
 
@@ -91,11 +90,14 @@ function doPost(e) {
       case 'saveColumns': return withLock_(() => { saveColumns_(String(d.columns || '').slice(0, 2000)); return json_({ ok: true }); });
       case 'saveShuttles': return withLock_(() => saveShuttles_(d.shuttles));
       case 'saveSettings': return withLock_(() => {
-        if ('page' in d && 'message' in d) saveTemplates_(String(d.page || ''), String(d.message || '')); // בקשה בלי נוסחים (למשל העלאת תמונה בלבד) לא נוגעת בנוסחים שבגיליון
+        if ('page' in d && 'message' in d) { // נוסח ריק לא נשמר: נשאר הנוסח השמור (הלוח חוסם שמירה ריקה, וזו הגנה גם מבקשה ישירה)
+          const cur = readTemplates_();
+          saveTemplates_(String(d.page || '').trim() ? String(d.page) : cur.page, String(d.message || '').trim() ? String(d.message) : cur.message);
+        } // בקשה בלי נוסחים (למשל העלאת תמונה בלבד) לא נוגעת בנוסחים שבגיליון
         let build = 'none', image = 'none';
         if ('shareTitle' in d || 'shareDescription' in d) {
           const before = JSON.stringify(readShare_());
-          saveShare_(String(d.shareTitle || ''), String(d.shareDescription || ''));
+          saveShare_(String(d.shareTitle || '').trim() ? String(d.shareTitle) : JSON.parse(before).title, String(d.shareDescription || '').trim() ? String(d.shareDescription) : JSON.parse(before).description); // כותרת ריקה לא נשמרת: נשאר הערך השמור
           if (JSON.stringify(readShare_()) !== before) build = triggerBuild_();
         }
         // תמונת תצוגת הקישור: נשמרת בקומיט לריפו, והקומיט עצמו מפעיל את בניית האתר (לכן אין צורך בהפעלה נוספת)
@@ -135,7 +137,7 @@ function settings_() {
 
 function readTemplates_() {
   const v = settings_().getRange('B3:B4').getValues();
-  return { page: String(v[0][0] || '') || DEFAULT_PAGE, message: String(v[1][0] || '') || DEFAULT_MESSAGE };
+  return { page: String(v[0][0] || ''), message: String(v[1][0] || '') };
 }
 
 function saveTemplates_(page, message) {

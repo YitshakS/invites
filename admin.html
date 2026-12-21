@@ -190,6 +190,7 @@
           <div class="col"><div class="field"><label class="chk"><input type="checkbox" id="waDark"> תצוגה כהה</label></div><div class="wastage" id="waStage"><div class="wapv" id="waPrev"></div></div></div>
         </div>
       </div>
+      <div class="btn-row end"><span id="waMsgOut"></span><button class="btn-save" id="waSave">שמירה</button></div>
       </div>
       <div class="panel" id="sub-page">
         <div class="split">
@@ -246,8 +247,8 @@
             <div id="tplPrevPage"></div>
           </div>
         </div>
+        <div class="btn-row end"><span id="tplMsgOut"></span><button class="btn-save" id="tplSave">שמירה</button></div>
       </div>
-      <div class="btn-row end"><span id="tplMsgOut"></span><button class="btn-save" id="tplSave">שמירה</button></div>
     </section>
   </div>
 </div>
@@ -497,9 +498,9 @@
     try { localStorage.setItem('adminWaDark', e.target.checked ? '1' : '0'); } catch (e2) {}
   };
   // תמונת תצוגת הקישור: shImgData = תמונה חדשה שנבחרה (dataURL), shImgDirty = עוד לא הועלתה, shImgSaved = יש תמונה שמורה בשרת (img/share.jpg). בלי תמונה שמורה מוצגת תמונת ברירת המחדל
-  let shImgData = '', shImgDirty = false, shImgSaved = false;
+  let shImgData = '', shImgDirty = false, shImgSaved = false, shImgChecked = false;
   // ---- עורך נוסח הדף (Quill). נטען רק כשפותחים את לשונית הנוסחים. העיצוב נשמר בתוך הטקסט (style) ומנוקה ב-sanitizeHtml לפני שמירה ותצוגה ----
-  let quill = null, quillP = null, pendingPage = null;
+  let quill = null, quillP = null, pendingPage = null, pendingDefault = false, defaultSnap = null; // defaultSnap: תוכן העורך כשהוא עדיין ברירת המחדל שלא נערכה
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); }
   function ensureQuill() {
     if (quillP) return quillP;
@@ -513,7 +514,7 @@
       [Align, Dir, A('color'), A('background'), Size, Font].forEach(a => Quill.register(a, true));
       quill = new Quill('#tplEd', { theme: 'snow', modules: { toolbar: false }, formats: ['bold', 'italic', 'underline', 'color', 'background', 'size', 'font', 'align', 'direction', 'link'] });
       quill.root.setAttribute('dir', 'rtl');
-      if (pendingPage != null) { setEd(pendingPage); pendingPage = null; }
+      if (pendingPage != null) { setEd(pendingPage, pendingDefault); pendingPage = null; }
       quill.on('text-change', (d, o, src) => { if (src !== 'silent') textPreview(); });
       // סרגל עיצוב משלנו, בעברית. הכפתורים לא גונבים את הסימון מהתיבה, והבחירה האחרונה נשמרת לשדות הבחירה
       let last = null;
@@ -535,6 +536,7 @@
       const syncUndo = () => { $('#fUndo').disabled = !quill.history.stack.undo.length; $('#fRedo').disabled = !quill.history.stack.redo.length; };
       window.syncUndo = syncUndo;
       quill.on('editor-change', syncUndo);
+      quill.on('text-change', syncSave);
       const fmt = (n, v) => { quill.focus(); if (last) quill.setSelection(last); quill.format(n, v || false, 'user'); sync(); };
       const sync = () => {
         const f = quill.getFormat();
@@ -604,11 +606,38 @@
     });
     return quillP;
   }
-  function setEd(html) { ensureFonts(fontsInHtml(html)); quill.setContents(quill.clipboard.convert({ html }), 'silent'); quill.history.clear(); if (window.syncUndo) window.syncUndo(); }
+  // isDefault: זה נוסח ברירת המחדל (לא נשמר בגיליון). ברירת המחדל היא טקסט התחלתי לעריכה בלבד: אי אפשר לשמור אותה כמו שהיא, וגם לא נוסח ריק
+  function setEd(html, isDefault) { ensureFonts(fontsInHtml(html)); quill.setContents(quill.clipboard.convert({ html }), 'silent'); quill.history.clear(); if (window.syncUndo) window.syncUndo(); defaultSnap = isDefault ? quill.root.innerHTML : null; syncSave(); }
+  // הודעת הוואטסאפ: ברירת המחדל היא טקסט התחלתי לעריכה בלבד, ואי אפשר לשמור אותה כמו שהיא או ריקה
+  let msgDefault = false;
+  const WA_BLOCK = 'יש לכתוב או לערוך את הודעת הוואטסאפ לפני השמירה';
+  const WA_REASONS = ['יש לכתוב או לערוך את הודעת הוואטסאפ לפני השמירה', 'יש למלא כותרת ראשית', 'יש למלא כותרת משנית', 'יש להעלות תמונת תצוגה שונה מברירת המחדל'];
+  function waReason() {
+    const v = $('#tplMsg').value;
+    if (!v.trim() || (msgDefault && v === DEFAULT_MESSAGE)) return WA_REASONS[0];
+    if (!$('#shTitle').value.trim()) return WA_REASONS[1];
+    if (!$('#shDesc').value.trim()) return WA_REASONS[2];
+    if (shImgChecked && !shImgSaved && !shImgDirty && !cfgShare().image) return WA_REASONS[3];
+    return '';
+  }
+  function syncWaSave() {
+    const why = waReason();
+    $('#waSave').disabled = !!why;
+    const out = $('#waMsgOut');
+    if (why) out.textContent = why; else if (WA_REASONS.includes(out.textContent)) out.textContent = '';
+  }
+  ['#tplMsg', '#shTitle', '#shDesc'].forEach(id => $(id).addEventListener('input', syncWaSave));
+  const SAVE_BLOCK = 'יש לכתוב או לערוך את נוסח ההזמנה לפני השמירה';
+  function syncSave() {
+    const bad = !!quill && (!quill.getText().trim() || (defaultSnap !== null && quill.root.innerHTML === defaultSnap));
+    $('#tplSave').disabled = bad;
+    const out = $('#tplMsgOut');
+    if (bad) out.textContent = SAVE_BLOCK; else if (out.textContent === SAVE_BLOCK) out.textContent = '';
+  }
   // הנוסח לעורך: HTML נטען כמו שהוא, ונוסח ישן בסימונים (**, *, !!) מומר
   function setPageEditor(page) {
     const html = isHtmlTpl(page) ? page : legacyToHtml(page || DEFAULT_PAGE);
-    if (quill) setEd(html); else { pendingPage = html; ensureQuill().then(textPreview); }
+    if (quill) setEd(html, !page); else { pendingPage = html; pendingDefault = !page; ensureQuill().then(textPreview); }
   }
   const pageVal = () => {
     if (!quill) return pendingPage != null ? sanitizeHtml(pendingPage) : (settings && settings.page) || '';
@@ -656,14 +685,15 @@
   function fillTextTab() {
     $('#textTab').hidden = !settings || !!CONFIG.pageTemplate || !!CONFIG.messageTemplate;
     if (!settings) return;
-    setPageEditor(settings.page); $('#tplMsg').value = settings.message;
+    setPageEditor(settings.page); $('#tplMsg').value = settings.message || DEFAULT_MESSAGE; msgDefault = !settings.message; syncWaSave();
     // כותרת ותיאור מהגיליון, ואם ריק: הערכים שב-config.js
     const sh = CONFIG.share || {}, ss = settings.share || {};
-    $('#shTitle').value = ss.title || sh.title || CONFIG.title || '';
+    $('#shTitle').value = ss.title || sh.title || ''; // בלי ערך ברירת מחדל: אירוע חדש מתחיל עם שדות ריקים
     $('#shDesc').value = ss.description || sh.description || '';
     // יש תמונה שמורה אם הקובץ img/share.jpg קיים (נכתב בהעלאה)
     shImgSaved = false;
-    fetch(EVENT_DIR + 'img/share.jpg', { method: 'HEAD' }).then(r => { shImgSaved = r.ok; syncShImg(); textPreview(); }).catch(() => {});
+    const imgCheck = CONFIG.API_URL ? fetch(EVENT_DIR + 'img/share.jpg', { method: 'HEAD' }).then(r => r.ok) : Promise.resolve(!!localStorage.getItem('mockShareImage')); // בדמו אין קובץ בשרת
+    imgCheck.catch(() => false).then(ok => { shImgSaved = ok; shImgChecked = true; syncShImg(); textPreview(); render(); });
     syncShImg();
   }
   // תמונה שנבחרה: מוקטנת ל-1200 על 630 (חיתוך למרכז) ונשמרת כ-JPEG. אם הקובץ גדול, האיכות יורדת עד שהוא קטן מספיק לשליחה
@@ -691,6 +721,7 @@
   const syncShImg = () => {
     $('#shImgUndo').hidden = !shImgDirty;
     $('#shImgDel').hidden = shImgDirty || !shImgSaved;
+    syncWaSave();
   };
   $('#shImgUndo').onclick = () => {
     shImgData = ''; shImgDirty = false; $('#shImgMsg').textContent = '';
@@ -706,7 +737,7 @@
       if (r.image === 'failed') { m.textContent = '⚠️ המחיקה נכשלה'; return; }
       shImgSaved = false; shImgData = '';
       m.textContent = '';
-      syncShImg(); textPreview();
+      syncShImg(); textPreview(); render();
     } catch (err) { m.textContent = '⚠️ המחיקה נכשלה'; }
   };
   $('#shImgBtn').onclick = () => $('#shImgFile').click();
@@ -717,17 +748,31 @@
     catch (err) { $('#shImgMsg').textContent = '⚠️ לא ניתן לקרוא את הקובץ'; }
   };
   $('#tplMsg').oninput = $('#shTitle').oninput = $('#shDesc').oninput = textPreview;
+  // שתי שמירות נפרדות: נוסח דף ההזמנה, והודעת הוואטסאפ (עם כותרת, תיאור ותמונת התצוגה). השרת שומר את שני הנוסחים יחד, ולכן כל שמירה שולחת גם את הנוסח השני כפי שהוא שמור
   $('#tplSave').onclick = async () => {
     const out = $('#tplMsgOut'); out.textContent = 'שומר…';
     try {
-      const r = await call('saveSettings', { page: pageVal(), message: $('#tplMsg').value, shareTitle: $('#shTitle').value, shareDescription: $('#shDesc').value, shareImage: shImgDirty ? shImgData.split(',')[1] : '' });
+      const page = pageVal();
+      const r = await call('saveSettings', { page, message: settings.message || '' });
       if (!r.ok) throw new Error(r.error);
-      settings = { page: pageVal(), message: $('#tplMsg').value, share: { title: $('#shTitle').value, description: $('#shDesc').value } };
+      settings.page = page;
+      render(); // כפתורי השליחה לפי הנוסח החדש
+      out.textContent = '✔ נשמר';
+    } catch (e) { out.textContent = '⚠️ השמירה נכשלה'; }
+  };
+  $('#waSave').onclick = async () => {
+    const out = $('#waMsgOut'); out.textContent = 'שומר…';
+    try {
+      const message = $('#tplMsg').value;
+      const r = await call('saveSettings', { page: settings.page || '', message, shareTitle: $('#shTitle').value, shareDescription: $('#shDesc').value, shareImage: shImgDirty ? shImgData.split(',')[1] : '' });
+      if (!r.ok) throw new Error(r.error);
+      settings.message = message; msgDefault = false; settings.share = { title: $('#shTitle').value, description: $('#shDesc').value };
       const imgMsg = r.image === 'uploaded' ? '✔ נשמר. התמונה והתצוגה מתעדכנות באתר תוך דקה או שתיים'
         : r.image === 'no_token' ? '✔ נשמר, אבל התמונה לא הועלתה: חסרה הגדרה בשרת (טוקן עם הרשאת כתיבה לקבצים, ושם האירוע)'
         : r.image === 'too_big' ? '✔ נשמר, אבל התמונה גדולה מדי'
         : r.image === 'bad_image' || r.image === 'failed' ? '✔ נשמר, אבל העלאת התמונה נכשלה' : '';
       if (r.image === 'uploaded') { shImgDirty = false; shImgSaved = true; $('#shImgMsg').textContent = ''; syncShImg(); }
+      render(); // כפתורי השליחה לפי ההודעה, הכותרות והתמונה שנשמרו
       out.textContent = imgMsg || (r.build === 'started' ? '✔ נשמר. תצוגת הקישור מתעדכנת, תוך כדקה'
         : r.build === 'no_token' ? '✔ נשמר. עדכון תצוגת הקישור באתר ידרוש הפעלת בנייה (עדיין לא הוגדר טוקן)'
         : r.build === 'failed' ? '✔ נשמר, אבל הפעלת הבנייה נכשלה. בדקו את הטוקן' : '✔ נשמר');
@@ -938,6 +983,7 @@
     if (c.type === 'action') {
       td.innerHTML = sendBtnHtml(!!g.sent);
       td.firstChild.onclick = () => send(g);
+      if (sendBlock()) { td.firstChild.disabled = true; td.firstChild.title = sendBlock(); }
       return td;
     }
     // בעמודה הצמודה: שם ארוך נחתך ב"…" (השם המלא בריחוף ובעריכה), כדי שלא יתפוס את המסך
@@ -1091,7 +1137,22 @@
   };
 
   // ---------- שליחה בוואטסאפ ----------
+  // נוסח דף ההזמנה או הודעת הוואטסאפ ריקים: לא שולחים הזמנות
+  const EMPTY_MSG = 'נוסח ההזמנה ריק. יש לכתוב נוסח בלשונית "נוסחי ההזמנות" ולשמור לפני שליחה';
+  const EMPTY_WA = 'הודעת הוואטסאפ ריקה. יש לכתוב הודעה בלשונית "נוסחי ההזמנות", בתת-לשונית "וואטסאפ", ולשמור לפני שליחה';
+  const pageEmpty = () => !!settings && !CONFIG.pageTemplate && !settings.page;
+  const messageEmpty = () => !!settings && !CONFIG.messageTemplate && !settings.message;
+  // תצוגת הקישור: כותרת ראשית, כותרת משנית ותמונה שונה מברירת המחדל הם חובה. הערך נחשב קיים אם נשמר בגיליון, או שהוגדר באירוע (config.js)
+  const EMPTY_SHARE = 'כותרת ראשית, כותרת משנית או תמונת תצוגה חסרות. יש להשלים אותן בלשונית "נוסחי ההזמנות", בתת-לשונית "וואטסאפ", ולשמור לפני שליחה';
+  const cfgShare = () => CONFIG.share || {};
+  const shareSaved = () => {
+    const ss = (settings && settings.share) || {};
+    return !!(ss.title || cfgShare().title) && !!(ss.description || cfgShare().description) && !!(shImgSaved || cfgShare().image);
+  };
+  const shareEmpty = () => !!settings && shImgChecked && !shareSaved();
+  const sendBlock = () => pageEmpty() ? EMPTY_MSG : messageEmpty() ? EMPTY_WA : shareEmpty() ? EMPTY_SHARE : '';
   function send(g) {
+    if (sendBlock()) { warnDlg(sendBlock(), { cancel: false, ok: 'הבנתי' }); return; }
     if (!digits9(g.phone)) { warnDlg('מספר הטלפון לא תקין', { cancel: false, ok: 'אישור' }); return; }
     pending = g;
     // שם חלון קבוע: במחשב כל שליחה נפתחת באותה לשונית ולא בלשונית חדשה (עם noopener הדפדפן תמיד פותח לשונית חדשה)

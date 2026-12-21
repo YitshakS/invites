@@ -7,6 +7,8 @@ const FORM_WORDS = {
 
 // ---------- אירוע ----------
 // האירוע נקבע לפי e= בכתובת. ההגדרות והתמונות שלו יושבות ב-events/<e>/
+// נוסח הודעת הוואטסאפ ההתחלתי בלוח הניהול (טקסט לעריכה בלבד, לא נשמר). ריק או לא ערוך: אי אפשר לשמור או לשלוח
+const DEFAULT_MESSAGE = '{שם בהזמנה} {היקר|היקרה|היקרים|היקרות},\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן} על שמחת האירוע שלנו\nפרטים נוספים ואישור הגעה בקישור:\n{קישור}';
 const DEFAULT_PAGE = '**{שם בהזמנה} {היקר|היקרה|היקרים|היקרות}**\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן}\nעל שמחת האירוע שלנו\n\nשתתקיים בעז"ה\n*תאריך האירוע\nשעת האירוע\nמקום האירוע*\n\n!!על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}!!';
 // כתובת השורש של האתר (לפי המקום שממנו נטען הקובץ הזה). עובד גם מדף עטיפה שיושב ב-events/<אירוע>/
 const ROOT = new URL('.', document.currentScript.src).href;
@@ -249,9 +251,15 @@ function mockApi(action, d) {
       out = { ok: true };
     }
   }
-  else if (action === 'list') out = { ok: true, guests: gs, settings: Object.assign({}, JSON.parse(localStorage.getItem('mockSettings') || 'null') || { page: DEFAULT_PAGE, message: '{שם בהזמנה} {היקר|היקרה|היקרים|היקרות},\nפרטים ואישור הגעה בקישור:\n{קישור}' }, { columns: localStorage.getItem('mockColumns') || '', shuttles: defs }) };
+  else if (action === 'list') out = { ok: true, guests: gs, settings: Object.assign({}, JSON.parse(localStorage.getItem('mockSettings') || 'null') || { page: '', message: '' }, { columns: localStorage.getItem('mockColumns') || '', shuttles: defs }) };
   else if (action === 'saveColumns') localStorage.setItem('mockColumns', String(d.columns || ''));
-  else if (action === 'saveSettings') localStorage.setItem('mockSettings', JSON.stringify({ page: d.page, message: d.message }));
+  else if (action === 'saveSettings') {
+    const prev = JSON.parse(localStorage.getItem('mockSettings') || 'null') || {};
+    const next = Object.assign({}, prev, 'page' in d && 'message' in d ? { page: d.page || prev.page || '', message: d.message || prev.message || '' } : {});
+    if ('shareTitle' in d || 'shareDescription' in d) next.share = { title: d.shareTitle || '', description: d.shareDescription || '' };
+    localStorage.setItem('mockSettings', JSON.stringify(next));
+    if (d.shareImage) { localStorage.setItem('mockShareImage', '1'); out = { ok: true, image: 'uploaded' }; }
+  }
   else if (action === 'add') {
     (d.guests || []).forEach(x => gs.push({ id: 'demo' + Date.now() + Math.random().toString(36).slice(2, 5), first: x.first, last: x.last || '', display: x.display || '', form: x.form || 'יחיד', phone: x.phone, table: x.table || '', viewed: '', count: null, sent: '', note: x.note || '' }));
     out = { ok: true, added: (d.guests || []).length, duplicates: [] };
