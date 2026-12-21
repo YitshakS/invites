@@ -151,7 +151,7 @@ function render(g) {
   function check() {
     const n = count.value === '' ? NaN : Number(count.value);
     syncTr(n);
-    if (PREVIEW) { ok.disabled = true; return; }
+    if (PREVIEW) { ok.disabled = !(Number.isInteger(n) && n >= 0 && n <= 50); return; } // בתצוגה מקדימה הכפתור פעיל (לדמות את החוויה) ולא שולח כלום
     const v = n;
     msg.className = '';
     if (!Number.isInteger(v) || v < 0 || v > 50) { msg.textContent = '⚠️ ערך לא חוקי'; msg.className = 'bad'; ok.disabled = true; return; }
@@ -171,7 +171,16 @@ function render(g) {
   trQty.forEach(q => q.addEventListener('input', check));
   syncTr(Number(count.value));
 
-  if (!PREVIEW) ok.onclick = async () => {
+  function fireworks() {
+    const b = ok.getBoundingClientRect(), portrait = innerHeight > innerWidth;
+    if (window.confetti) confetti({
+      particleCount: 100, spread: 70, startVelocity: portrait ? 60 : 45, scalar: portrait ? 1.6 : 1.2,
+      origin: { x: (b.left + b.width / 2) / innerWidth, y: (b.top + b.height / 2) / innerHeight }
+    });
+  }
+  // תצוגה מקדימה: זיקוקים כמו אצל האורח, והודעה אדומה שאין שמירה
+  if (PREVIEW) ok.onclick = () => { msg.className = 'bad'; msg.textContent = '⚠️ זוהי תצוגה מקדימה בלבד, הנתונים לא נשמרו'; fireworks(); };
+  else ok.onclick = async () => {
     const v = Number(count.value);
     ok.disabled = true; msg.className = ''; msg.textContent = 'שולח נתונים…';
     ok.innerHTML = '<span class="spin sm"></span>אישור';
@@ -185,11 +194,7 @@ function render(g) {
       msg.textContent = v === 0
         ? 'תודה, העדכון התקבל. בעז"ה נתראה בשמחות הבאות'
         : 'תודה! העדכון התקבל. ' + (v === 1 ? T.see1 : T.seeN) + ' 😊';
-      const b = ok.getBoundingClientRect(), portrait = innerHeight > innerWidth;
-      if (window.confetti) confetti({
-        particleCount: 100, spread: 70, startVelocity: portrait ? 60 : 45, scalar: portrait ? 1.6 : 1.2,
-        origin: { x: (b.left + b.width / 2) / innerWidth, y: (b.top + b.height / 2) / innerHeight }
-      });
+      fireworks();
     } catch (e) {
       msg.className = 'bad';
       msg.textContent = e.message === 'shuttle_full' ? '⚠️ אחת ההסעות התמלאה בינתיים. מומלץ לרענן את הדף ולבחור שוב' : '⚠️ העדכון לא התקבל, מומלץ לנסות שוב בעוד מספר דקות';
