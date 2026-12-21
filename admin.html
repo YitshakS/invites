@@ -90,7 +90,10 @@
     /* עורך נוסח הדף (Quill): מדמה את דף ההזמנה, כיוון מימין לשמאל ויישור למרכז כברירת מחדל */
     #tplTb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f6f3ee; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; font-size: .82rem; }
     #tplTb #fFontBtn { width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* רוחב קבוע, גם כשהשם ארוך או ריק */
-    #tplTb select.accent { margin-inline-start: auto; }
+    #tplTb .tb-set:last-child { margin-inline-start: auto; } /* קבוצת ההוספה צמודה לקצה */
+    #tplTb .tb-set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; } /* תווית + הקבוצה שלה, נשארות יחד */
+    #tplTb .tb-lbl { font-size: .8rem; color: var(--muted); }
+    @media (max-width: 640px) { #tplTb .tb-set { flex: 1 1 100%; padding-top: 6px; border-top: 1px solid var(--line); } #tplTb .tb-lbl { flex: 1 1 100%; } } /* בטלפון: כל קבוצה בבלוק משלה, התווית מעל והכפתורים מתחתיה */
     #tplEd.ql-container { border-radius: 0 0 10px 10px; background: #fff; font-size: 1rem; min-height: 260px; }
     #tplEd .ql-editor { direction: rtl; text-align: center; min-height: 260px; line-height: 1.7; font-family: inherit; }
   </style>
@@ -201,6 +204,7 @@
                 <button type="button" id="fUndo" title="ביטול הפעולה האחרונה (Ctrl+Z)" aria-label="ביטול" disabled>↶</button>
                 <button type="button" id="fRedo" title="החזרת הפעולה שבוטלה (Ctrl+Y)" aria-label="חזרה" disabled>↷</button>
               </span>
+              <span class="tb-set"><span class="tb-lbl">טקסט:</span>
               <span class="btn-group sm">
                 <button type="button" data-f="bold" id="fB" title="מודגש"><b>מודגש</b></button>
                 <button type="button" data-f="italic" id="fI" title="נטוי"><i>נטוי</i></button>
@@ -216,6 +220,11 @@
               </span>
               <label class="color-pick" title="צבע טקסט">צבע <input type="color" id="fColor" value="#7a5a3c"></label>
               <span class="btn-group sm">
+                <button type="button" id="fLink" title="הפיכת הטקסט שנבחר לקישור">קישור</button>
+              </span>
+              </span>
+              <span class="tb-set"><span class="tb-lbl">פסקה:</span>
+              <span class="btn-group sm">
                 <button type="button" data-a="right" title="יישור לימין">ימין</button>
                 <button type="button" data-a="center" title="יישור למרכז">מרכז</button>
                 <button type="button" data-a="left" title="יישור לשמאל">שמאל</button>
@@ -224,12 +233,8 @@
                 <button type="button" data-d="rtl" title="כיוון כתיבה מימין לשמאל (עברית)">ימין לשמאל</button>
                 <button type="button" data-d="ltr" title="כיוון כתיבה משמאל לימין (אנגלית)">שמאל לימין</button>
               </span>
-              <span class="btn-group sm">
-                <button type="button" id="fLink" title="הפיכת הטקסט שנבחר לקישור">קישור</button>
               </span>
-              <span class="btn-group sm">
-                <button type="button" id="fClean" title="הסרת כל העיצוב מהטקסט שנבחר">ניקוי עיצוב</button>
-              </span>
+              <span class="tb-set"><span class="tb-lbl">הוספה:</span>
               <select id="fIns" class="select-sm accent" title="שדות שמוחלפים בנתוני האורח">
                 <option value="">שדות שמורים</option>
                 <option value="{שם בהזמנה}">שם בהזמנה</option>
@@ -238,6 +243,12 @@
                 <option value="__forms">צורות פנייה…</option>
                 <option value="__img">תמונה…</option>
               </select>
+              </span>
+              <span class="tb-set">
+              <span class="btn-group sm">
+                <button type="button" id="fClean" title="הסרת כל העיצוב מהטקסט שנבחר">ניקוי עיצוב</button>
+              </span>
+              </span>
             </div>
             <div id="tplEd"></div>
           </div>
