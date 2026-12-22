@@ -102,7 +102,7 @@ function render(g) {
   const answered = shuttles.some(s => mine[s.name] !== '' && mine[s.name] != null);
   lastG = g;
   // בתצוגה מקדימה נוסח ריק מוצג ריק (המנהל מחק הכל, וביטול בעורך מחזיר). רק האורחים מקבלים את ברירת המחדל
-  const tpl = tplOverride != null ? tplOverride : (CONFIG.pageTemplate || g.pageTemplate || '');
+  const tpl = tplOverride != null ? tplOverride : (g.pageTemplate || '');
   if (!tpl && !PREVIEW) return notFound(); // אין נוסח שמור: לא מציגים ברירת מחדל לאורחים
   app.innerHTML =
     (PREVIEW && new URLSearchParams(location.search).get('sample') !== '1' ? '<div class="banner"><b>תצוגה מקדימה</b><br>(בתצוגה המקדימה - זמן הצפיה בהזמנה, אישור כמות המשתתפים וההסעות אינם נשמרים במאגר הנתונים)</div>' : '') +

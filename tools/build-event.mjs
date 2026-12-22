@@ -4,9 +4,8 @@
 //
 // שימוש: node tools/build-event.mjs            (כל האירועים)
 //        node tools/build-event.mjs hana-veltzer
-//        node tools/build-event.mjs --from-sheet   (כותרת ותיאור התצוגה נקראים מהגיליון של כל אירוע, ושם הם גוברים על config.js. כך רץ ב-GitHub Actions)
+//        node tools/build-event.mjs --from-sheet   (כותרת ותיאור התצוגה נקראים מהגיליון של כל אירוע, כך רץ ב-GitHub Actions)
 //
-// בהגדרות האירוע (config.js): share: { title, description }
 // תמונת התצוגה: events/<אירוע>/img/share.jpg (מומלץ 1200 על 630, נכתבת בהעלאה מלוח הניהול), ואם אין אותה תמונת ברירת המחדל (events/_default/share.jpg).
 // לכתובת התמונה מתווסף ?v=<תקציר התוכן>.
 
@@ -73,7 +72,7 @@ const wanted = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const slugs = (wanted.length ? wanted : fs.readdirSync(eventsDir)).filter(s => fs.existsSync(path.join(eventsDir, s, 'config.js')));
 if (wanted.length && slugs.length !== wanted.length) throw new Error('אירוע לא נמצא: ' + wanted.filter(w => !slugs.includes(w)).join(', '));
 
-// כותרת ותיאור מהגיליון של האירוע (נקודת קצה ציבורית ב-Apps Script). ערך ריק או שגיאה: נשארים הערכים שב-config.js
+// כותרת ותיאור מהגיליון של האירוע (נקודת קצה ציבורית ב-Apps Script). ערך ריק או שגיאה: ברירת המחדל
 async function sheetShare(cfg, slug) {
   if (!FROM_SHEET || !cfg.API_URL) return {};
   try {
@@ -82,7 +81,7 @@ async function sheetShare(cfg, slug) {
     if (!j.ok) throw new Error('תשובה לא תקינה');
     return { title: j.title || undefined, description: j.description || undefined };
   } catch (e) {
-    console.warn('אזהרה: ' + slug + ': לא ניתן לקרוא את הגיליון, נשארים ערכי config.js (' + e.message + ')');
+    console.warn('אזהרה: ' + slug + ': לא ניתן לקרוא את הגיליון, נשארים ערכי ברירת המחדל (' + e.message + ')');
     return {};
   }
 }
@@ -91,7 +90,7 @@ for (const slug of slugs) {
   const dir = path.join(eventsDir, slug);
   const cfg = readConfig(dir);
   const fromSheet = await sheetShare(cfg, slug);
-  const share = Object.assign({}, cfg.share || {}, Object.fromEntries(Object.entries(fromSheet).filter(([, v]) => v)));
+  const share = fromSheet;
   // תמונת התצוגה: events/<אירוע>/img/share.jpg אם קיימת, ואם לא תמונת ברירת המחדל
   const uploaded = path.join(dir, 'img', 'share.jpg');
   const image = fs.existsSync(uploaded)

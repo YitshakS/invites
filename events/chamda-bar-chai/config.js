@@ -2,15 +2,7 @@
 // הנוסחים (נוסח הדף ונוסח הוואטסאפ) נשמרים בגיליון ונערכים בדף הניהול, בלשונית "נוסחים".
 window.CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxP-Srj1yl1xFClWhkGmJUt6BPRGavlSqSLA_53OBCoXWmOGKHg9XHqrpAvMmOXdut4/exec',
-  SITE_URL: '', // ריק = אותה כתובת של דף הניהול
   title: 'הזמנה לבת מצווה',
-
-  // תצוגת הקישור בוואטסאפ (נקראת מ-index.html של האירוע, שנוצר ב-node tools/build-event.mjs). התמונה: 1200 על 630
-  share: {
-    title: 'הזמנה לבת מצווה',
-    description: 'משפחת בר-חי',
-    image: 'img/share.jpg'
-  },
 
   theme: {
     bg: '#f4f0e8',

@@ -1,0 +1,96 @@
+/* עיצוב דף הניהול */
+  /* ניגודיות AA (לפחות 4.5:1) לטקסט: גוונים כהים מעט יותר מברירת המחדל ב-style.css */
+  :root { --muted: #5b6a7a; --bad: #b83227; --ok: #187a3c; }
+  body { display: block; text-align: right; font-size: 16px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 12px; }
+  .tabs { position: sticky; top: 0; background: var(--bg); padding: 6px 0; z-index: 6; }
+  /* מסך נמוך (טלפון לרוחב): מצמצמים את האזור שמעל הטבלה כדי שהטבלה והגלילה התחתונה שלה ייכנסו במסך */
+  @media (max-height: 520px) {
+    .wrap { padding: 6px 12px; }
+    .tabs { margin-bottom: 4px; padding: 3px 0; }
+    .tabs button { padding: .3em .4em; }
+    #tab-contacts > .btn-row { margin-bottom: 4px !important; flex-wrap: nowrap; }
+  }
+
+  /* גלגלות גלילה עבות וקבועות (גם בטלפון, שם ברירת המחדל דקה ונעלמת), כדי שיהיה ברור שאפשר לגלול הצידה */
+  .tablebox::-webkit-scrollbar { height: 14px; width: 14px; }
+  .tablebox::-webkit-scrollbar-track { background: #dfeaf5; border-radius: 8px; }
+  .tablebox::-webkit-scrollbar-thumb { background: #6f9cc4; border-radius: 8px; border: 2px solid #dfeaf5; }
+  .tablebox::-webkit-scrollbar-corner { background: #dfeaf5; }
+  .tablebox { overflow: auto; max-height: 75vh; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: .92rem; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); text-align: right; vertical-align: middle; background: #fff; white-space: nowrap; }
+  thead th { position: sticky; top: 0; z-index: 3; background: #f3f7fb; cursor: default; user-select: none; }
+  thead tr.filters th { cursor: default; padding: 4px; z-index: 3; }
+  thead tr.filters input, thead tr.filters select { width: 100%; min-width: 80px; padding: .25em .4em; font-size: .85rem; }
+  th.stick, td.stick { position: sticky; inset-inline-start: 0; z-index: 2; box-shadow: inset 2px 0 0 var(--line); min-width: 6.2em; } /* מינימום רוחב: בטבלה ריקה אין שם ארוך שקובע את הרוחב, והכותרת הייתה גולשת על העמודה שלידה */
+  thead th.stick, thead tr.filters th.stick { z-index: 5; }
+  td.cell { cursor: pointer; min-width: 70px; }
+  /* העמודה הצמודה: הרוחב נקבע לפי השם הארוך ביותר או לפי הכותרת (שורה אחת). הסינון לא מרחיב אותה */
+  .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; }
+  .ic { display: inline-flex; align-items: center; gap: 6px; }
+  .sa { cursor: pointer; color: var(--muted); padding: 8px 5px; margin: -8px 0; }
+  thead tr.filters th:first-child input, thead tr.filters th:first-child select { width: 0; min-width: 100%; } /* העמודה הראשונה, נעוצה או לא: הסינון לא קובע את רוחבה, כדי שהנעיצה לא תשנה אותו */
+  .clip { display: inline-block; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  @media (min-width: 700px) { .clip { max-width: 16em; } }
+  td.cell:hover { background: #f3f7fb; }
+  .dh { cursor: grab; padding: 8px 6px; margin: -8px 0; color: var(--muted); font-weight: bold; touch-action: none; }
+  .pin { cursor: pointer; font-size: .75rem; opacity: .35; padding: 8px 4px; margin: -8px 0; }
+  .pin.on { opacity: 1; }
+  .sortable-ghost { opacity: .4; }
+  #tbl th.dropt { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .gap { display: inline-block; width: 1.2em; }
+
+  .shrow { margin-bottom: 14px; }
+  .shrow .shname { flex-wrap: nowrap; align-items: flex-end; margin-bottom: 6px; }
+  .shrow .shname .field { flex: 1 1 0; min-width: 0; }
+  [hidden] { display: none !important; }
+  .addcap { font-size: .9rem; }
+  @media (max-width: 600px) { .addcap { flex-basis: 100%; } }
+  #edTitle small.hint { display: block; font-size: .72rem; font-weight: normal; color: var(--muted); margin-top: 2px; }
+  #boot { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  #boot[hidden] { display: none; }
+  #boot p { margin: 0; font-weight: bold; color: var(--accent-dark); }    #err { color: var(--bad); font-size: .9rem; }
+  .req { color: var(--bad); }
+  #viewClose { position: absolute; top: 8px; left: 8px; z-index: 21; }
+  #tab-add .fields label { min-height: 2.6em; display: flex; align-items: flex-end; line-height: 1.25; }
+  #tab-add .fields label small { display: block; font-size: .72rem; }
+  /* בכל שורה השדות מיושרים לתחתית, כך שהתיבות באותו גובה גם כשהכיתוב מעליהן באורך שונה */
+  #tab-add .fields { align-items: end; }
+  #tab-add .fields input, #tab-add .fields select { height: 36px; }
+  @media (min-width: 700px) { #tab-add .fields { grid-template-columns: repeat(3, 1fr); } }
+  #tab-text textarea { width: 100%; font: inherit; font-size: .95rem; line-height: 1.6; border: 1px solid var(--line); border-radius: 10px; padding: .5em .7em; margin: 2px 0 10px; resize: vertical; }
+  #tab-text label { font-weight: bold; }
+  #tab-text .prev { background: #f6f9fc; border-radius: 10px; padding: 10px 14px; text-align: center; }
+  #tab-text .prev h1 { font-size: 1.3rem; }
+  /* הצבעים נמדדו מצילומי מסך של וואטסאפ באנדרואיד (בהיר וכהה). הגדלים: 16px לטקסט ורוחב בועה של טלפון 360px */
+  .wastage { --wa-bubble: #d8fdd2; --wa-card: #d6f4d2; --wa-ink: #000; --wa-sub: #365037; --wa-link: #248d54; font-family: Roboto, system-ui, "Segoe UI", Arial, sans-serif; background: #f5f1ea; border-radius: 12px; padding: 12px; margin-top: 6px; }
+  .wastage.dark { --wa-bubble: #134d37; --wa-card: #144333; --wa-ink: #f7fffd; --wa-sub: #a0c9bb; --wa-link: #46aa73; background: #0d1015; }
+  .wapv { max-width: 252px; margin: 0; margin-inline-start: auto; /* בצד הסוף: בדף בעברית (ימין לשמאל) זה משמאל, כמו הודעות שנשלחו בוואטסאפ בעברית, ובדף שמאל לימין זה מימין */ color: var(--wa-ink); background: var(--wa-bubble); border-radius: 12px; padding: 5px; box-shadow: 0 1px 2px rgba(0,0,0,.15); text-align: right; }
+  .wapv .card { background: var(--wa-card); border-radius: 8px; overflow: hidden; margin: 0 0 5px; padding: 0; box-shadow: none; width: auto; }
+  .wapv .card img { display: block; width: 100%; height: auto; }
+  .wapv .card div { padding: 6px 10px 8px; line-height: 1.35; }
+  .wapv .card b { display: block; font-size: 1rem; font-weight: normal; }
+  .wapv .card span { display: block; font-size: .875rem; color: var(--wa-sub); white-space: pre-line; }
+  .wapv .card small { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1rem; margin-top: 6px; }
+  .wapv .lnk { color: var(--wa-link); text-decoration: underline; }
+  .wapv .card b, .wapv .card span, .wapv .card small { text-align: start; }
+  .wapv .txt div { text-align: start; }
+  .wapv .txt { padding: 2px 2px 4px; font-size: 1rem; line-height: 1.275; white-space: pre-wrap; overflow-wrap: anywhere; } /* הקישור הוא מילה אחת ארוכה: בלי זה הוא חורג מהבועה */
+  .prevh { font-weight: bold; margin: 6px 0 0; }
+  /* עורך נוסח הדף (Quill): מדמה את דף ההזמנה, כיוון מימין לשמאל ויישור למרכז כברירת מחדל */
+  #tplTb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f6f3ee; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; font-size: .82rem; }
+  #tplTb #fFontBtn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 12em; } /* רוחב קבוע, גם כשהשם ארוך או ריק */
+  #tplTb #fFontBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tplTb #fFontBtn b { font-weight: normal; font-size: 1rem; white-space: nowrap; }
+  #tplTb .tb-set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; } /* תווית + הקבוצה שלה, נשארות יחד */
+  #tplTb button[data-icon] { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; } /* כפתורי אייקון */
+  #tplTb [data-icon] svg { display: block; }
+  #tplTb .color-pick { position: relative; flex-direction: column; justify-content: center; gap: 2px; box-sizing: border-box; width: 38px; height: 30px; background: #fff; border: 1px solid var(--line); border-radius: 8px; line-height: 1; font-size: .95rem; } /* A ופס בצבע הנוכחי */
+  #tplTb .color-pick i { width: 20px; height: 5px; background: var(--c); }
+  #tplTb .color-pick.mixed i { background: none; box-shadow: inset 0 0 0 1px #bbb; } /* צבע מעורב או שאין סמן */
+  #tplTb .color-pick input[type=color] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  #tplTb .tb-lbl { font-size: .8rem; color: var(--muted); }
+  @media (max-width: 640px) { #tplTb .tb-set { flex: 1 1 100%; padding-top: 6px; border-top: 1px solid var(--line); } #tplTb .tb-lbl { flex: 1 1 100%; } } /* בטלפון: כל קבוצה בבלוק משלה, התווית מעל והכפתורים מתחתיה */
+  #tplEd.ql-container { border-radius: 0 0 10px 10px; background: #fff; font-size: 1rem; min-height: 260px; }
+  #tplEd .ql-editor { direction: rtl; text-align: center; min-height: 260px; line-height: 1.7; font-family: inherit; }
