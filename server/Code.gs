@@ -18,10 +18,41 @@ const EDITABLE = { table: COL.TABLE, first: COL.FIRST, last: COL.LAST, display: 
 // מילים שמורות בנוסחים: {שם בהזמנה} {שם פרטי} {שם משפחה}, ובוואטסאפ גם {קישור}. {א|ב|ג|ד} = ארבע צורות לפי נוסח הפנייה (יחיד, יחידה, רבים, רבות).
 // אין נוסחי ברירת מחדל בשרת: הם טקסט התחלתי בלוח הניהול בלבד, ואי אפשר לשמור או לשלוח כשהנוסח ריק.
 
+// שני מצבים באותו קוד:
+// 1. סקריפט שצמוד לגיליון (כמו עד היום): אירוע אחד, וההגדרות ב-Script Properties בשמן הרגיל.
+// 2. שרת משותף (סקריפט עצמאי): הכתובת כוללת ?e=<אירוע>, ולכל אירוע SHEET_ID:<אירוע>, ADMIN_TOKEN:<אירוע>, SECRET_KEY:<אירוע>.
+//    GITHUB_TOKEN ו-GITHUB_REPO משותפים לכל האירועים.
+let SLUG = ''; // האירוע של הבקשה הנוכחית בשרת משותף. ריק בסקריפט צמוד
+
+function useEvent_(e) {
+  SLUG = '';
+  if (SpreadsheetApp.getActive()) return;
+  const slug = String((e && e.parameter && e.parameter.e) || '');
+  if (!/^[a-z0-9-]+$/.test(slug) || !PropertiesService.getScriptProperties().getProperty('SHEET_ID:' + slug)) throw new Error('unknown_event');
+  SLUG = slug;
+}
+
+function book_() {
+  return SLUG ? SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID:' + SLUG)) : SpreadsheetApp.getActive();
+}
+
+// הגדרה של האירוע הנוכחי: מפתח, קריאה, כתיבה ומחיקה
+const key_ = name => (SLUG ? name + ':' + SLUG : name);
+const prop_ = name => PropertiesService.getScriptProperties().getProperty(key_(name));
+const setProp_ = (name, value) => PropertiesService.getScriptProperties().setProperty(key_(name), value);
+const delProp_ = name => PropertiesService.getScriptProperties().deleteProperty(key_(name));
+const eventSlug_ = () => SLUG || PropertiesService.getScriptProperties().getProperty('EVENT_SLUG');
+
+// בשרת משותף: להריץ פעם אחת אחרי שהוגדרו SHEET_ID:<אירוע>. יוצר מפתחות שחסרים, ולא דורס קיימים
+function setupEvents() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  Object.keys(all).filter(k => k.indexOf('SHEET_ID:') === 0).forEach(k => { SLUG = k.slice('SHEET_ID:'.length); setup(); });
+  SLUG = '';
+}
+
 function setup() {
-  const p = PropertiesService.getScriptProperties();
-  if (!p.getProperty('SECRET_KEY')) p.setProperty('SECRET_KEY', Utilities.getUuid() + Utilities.getUuid());
-  if (!p.getProperty('ADMIN_TOKEN')) p.setProperty('ADMIN_TOKEN', Utilities.getUuid().replace(/-/g, '').slice(0, 12));
+  if (!prop_('SECRET_KEY')) setProp_('SECRET_KEY', Utilities.getUuid() + Utilities.getUuid());
+  if (!prop_('ADMIN_TOKEN')) setProp_('ADMIN_TOKEN', Utilities.getUuid().replace(/-/g, '').slice(0, 12));
   const sh = sheet_();
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
   sh.setFrozenRows(1);
@@ -31,7 +62,7 @@ function setup() {
   sh.getRange(2, COL.SENT, sh.getMaxRows() - 1, 1).setNumberFormat(DT_FORMAT);
   const t = readTemplates_();
   if (!settings_().getRange('A3').getValue()) saveTemplates_(t.page, t.message); // רק יוצר את התוויות. הנוסחים נשארים ריקים עד שהמנהל כותב אותם
-  Logger.log('ADMIN_TOKEN = ' + p.getProperty('ADMIN_TOKEN'));
+  Logger.log((SLUG ? SLUG + ': ' : '') + 'ADMIN_TOKEN = ' + prop_('ADMIN_TOKEN'));
 }
 
 function onOpen() {
@@ -49,6 +80,7 @@ function fillMissingIds() {
 }
 
 function doGet(e) {
+  try { useEvent_(e); } catch (err) { return json_({ ok: false, error: 'unknown_event' }); }
   // כותרת ותיאור תצוגת הקישור בוואטסאפ. ציבורי, ונקרא על ידי הבנייה האוטומטית של האתר (tools/build-event.mjs)
   if (e.parameter && e.parameter.share) return json_(Object.assign({ ok: true }, readShare_()));
   const id = String((e.parameter && e.parameter.id) || '').trim();
@@ -77,6 +109,7 @@ function shuttleUsed_(all, name, exceptId) {
 
 function doPost(e) {
   try {
+    useEvent_(e);
     const d = JSON.parse(e.postData.contents);
     if (d.action === 'rsvp') return withLock_(() => rsvp_(d));
     const a = auth_(d.token);
@@ -125,7 +158,7 @@ function doPost(e) {
 
 // לשונית "הגדרות": B1 = שעת פתיחה אחרי נעילה (מחיקת התא פותחת מיד), B3 = נוסח דף ההזמנה, B4 = נוסח הוואטסאפ.
 function settings_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book_();
   let sh = ss.getSheetByName(SETTINGS_SHEET);
   if (!sh) {
     sh = ss.insertSheet(SETTINGS_SHEET);
@@ -195,7 +228,7 @@ function triggerBuild_() {
 // מחזיר: uploaded, no_token (חסרה הגדרה), too_big, bad_image או failed.
 function saveImage_(b64, name, label) {
   const p = PropertiesService.getScriptProperties();
-  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = p.getProperty('EVENT_SLUG');
+  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = eventSlug_();
   if (!token || !repo || !slug) return 'no_token';
   if (b64.length > 700000) return 'too_big';
   if (b64.indexOf('/9j/') !== 0) return 'bad_image'; // תחילת קובץ JPEG
@@ -221,7 +254,7 @@ function saveImage_(b64, name, label) {
 // מחזיר: deleted, none (אין תמונה שמורה), no_token או failed.
 function deleteImage_(name, label) {
   const p = PropertiesService.getScriptProperties();
-  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = p.getProperty('EVENT_SLUG');
+  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = eventSlug_();
   if (!token || !repo || !slug) return 'no_token';
   const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + encodeURIComponent(slug) + '/img/' + name;
   const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
@@ -241,19 +274,19 @@ function deleteImage_(name, label) {
 
 function auth_(token) {
   return withLock_(() => {
-    const sh = settings_(), p = PropertiesService.getScriptProperties();
+    const sh = settings_();
     const until = sh.getRange('B1').getValue();
     if (until instanceof Date && until.getTime() > Date.now()) return 'locked';
-    if (token === p.getProperty('ADMIN_TOKEN')) { p.deleteProperty('FAILS'); return 'ok'; }
-    let f = JSON.parse(p.getProperty('FAILS') || '{"n":0,"t":0}');
+    if (token && token === prop_('ADMIN_TOKEN')) { delProp_('FAILS'); return 'ok'; }
+    let f = JSON.parse(prop_('FAILS') || '{"n":0,"t":0}');
     if (Date.now() - f.t > LOCK_MINUTES * 60000) f = { n: 0, t: 0 };
     f.n++; f.t = Date.now();
     if (f.n >= MAX_FAILS) {
       sh.getRange('B1').setValue(new Date(Date.now() + LOCK_MINUTES * 60000));
-      p.deleteProperty('FAILS');
+      delProp_('FAILS');
       return 'locked';
     }
-    p.setProperty('FAILS', JSON.stringify(f));
+    setProp_('FAILS', JSON.stringify(f));
     return 'bad';
   });
 }
@@ -424,7 +457,7 @@ function delete_(d) {
 
 // מזהה: HMAC-SHA256 של 9 הספרות האחרונות בטלפון, 16 בייט ראשונים. אותו טלפון נותן תמיד אותו מזהה, ואי אפשר לנחש בלי המפתח.
 function idFor_(phone) {
-  const key = PropertiesService.getScriptProperties().getProperty('SECRET_KEY');
+  const key = prop_('SECRET_KEY');
   const sig = Utilities.computeHmacSha256Signature(digits_(phone), key);
   return Utilities.base64EncodeWebSafe(sig.slice(0, 16)).replace(/=+$/, '');
 }
@@ -450,7 +483,7 @@ function formatPhone_(s) {
 }
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book_();
   return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 }
 

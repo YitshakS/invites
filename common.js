@@ -160,7 +160,7 @@ function waNumber(phone) {
 
 async function getInvitation(id) {
   if (!CONFIG.API_URL) return mockApi('get', { id });
-  const r = await fetch(CONFIG.API_URL + '?id=' + encodeURIComponent(id));
+  const r = await fetch(CONFIG.API_URL + (CONFIG.API_URL.includes('?') ? '&' : '?') + 'id=' + encodeURIComponent(id));
   return r.json();
 }
 
