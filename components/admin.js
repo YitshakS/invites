@@ -41,6 +41,8 @@ function warnDlg(info, opts) {
     $('#discardOk').textContent = opts.ok || 'מחיקה';
     $('#discardOk').className = opts.cancel === false ? 'btn-save' : 'btn-danger';
     $('#discardCancel').hidden = opts.cancel === false;
+    const cl = $('#discardCancel'); cl.dataset.label = cl.dataset.label || cl.innerHTML;
+    if (typeof opts.cancel === 'string') cl.textContent = opts.cancel; else cl.innerHTML = cl.dataset.label;
     warnResolve = res; $('#discardDlg').hidden = false;
   });
 }

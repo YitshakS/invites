@@ -143,8 +143,13 @@ function legacyToHtml(tpl) {
   if (t && t.indexOf('!!') < 0) t += '\n\n!!' + ASK_SENTENCE + '!!';
   return t.split(/\n{2,}/).filter(Boolean).map(p => '<p>' + rich(p).replace(/\n/g, '<br>') + '</p>').join('');
 }
+// {תמונה} = התמונה שהועלתה מלוח הניהול (img/page.jpg). pageImgOverride: תמונה שנבחרה ועוד לא נשמרה (תצוגה מקדימה)
+const PAGE_IMG = 'page.jpg';
+let pageImgOverride = '';
 function pageHtml(tpl, vars) {
-  const pic = src => (/^(https?:)?\/\//.test(src) ? src : EVENT_DIR + 'img/' + src);
+  tpl = String(tpl || '').replace(/\{(?:<[^>]*>|\s)*תמונה(?:<[^>]*>|\s)*\}/g, '{' + PAGE_IMG + '}');
+  const own = () => pageImgOverride || (!CONFIG.API_URL && localStorage.getItem('mockPageImage')) || '';
+  const pic = src => (src === PAGE_IMG && own()) || (/^(https?:)?\/\//.test(src) ? src : EVENT_DIR + 'img/' + src);
   const IMG = /\{\s*([^{}\s|]+\.(?:jpe?g|png|webp|gif))\s*\}/gi;
   if (isHtmlTpl(tpl)) {
     const safe = {};
@@ -259,6 +264,8 @@ function mockApi(action, d) {
     if ('shareTitle' in d || 'shareDescription' in d) next.share = { title: d.shareTitle || '', description: d.shareDescription || '' };
     localStorage.setItem('mockSettings', JSON.stringify(next));
     if (d.shareImage) { localStorage.setItem('mockShareImage', '1'); out = { ok: true, image: 'uploaded' }; }
+    if (d.pageImage) { localStorage.setItem('mockPageImage', 'data:image/jpeg;base64,' + d.pageImage); out = Object.assign({ ok: true }, out, { pageImage: 'uploaded' }); }
+    else if (d.deletePageImage) { localStorage.removeItem('mockPageImage'); out = Object.assign({ ok: true }, out, { pageImage: 'deleted' }); }
   }
   else if (action === 'add') {
     (d.guests || []).forEach(x => gs.push({ id: 'demo' + Date.now() + Math.random().toString(36).slice(2, 5), first: x.first, last: x.last || '', display: x.display || '', form: x.form || 'יחיד', phone: x.phone, table: x.table || '', viewed: '', count: null, sent: '', note: x.note || '' }));

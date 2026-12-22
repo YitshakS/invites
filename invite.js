@@ -8,6 +8,7 @@ let tplOverride = null, shuttlesOverride = null, lastG = null; // shuttlesOverri
 window.addEventListener('message', e => {
   if (!PREVIEW || e.origin !== location.origin || !e.data || e.data.type !== 'tpl') return;
   tplOverride = String(e.data.page || '');
+  pageImgOverride = String(e.data.image || '');
   if (Array.isArray(e.data.shuttles)) shuttlesOverride = e.data.shuttles.map(s => ({ name: String(s.name), left: null }));
   if (lastG) render(lastG);
 });
@@ -55,6 +56,7 @@ function render(g) {
     '<div class="btn-row center"><button type="button" class="btn-save" id="ok" disabled>אישור</button></div>' +
     '<p id="msg"></p>' +
     (MAP ? '<p class="mapbox"><span class="muted">מפת הגעה (לחיצה להגדלה)</span><a href="' + esc(MAP) + '"><img class="map" src="' + esc(MAP) + '" alt="מפת הגעה"></a></p>' : '');
+  app.querySelectorAll('img.pic').forEach(i => { i.onerror = () => i.remove(); }); // {תמונה} בלי קובץ: לא מציגים תמונה שבורה
   const count = document.getElementById('count'), ok = document.getElementById('ok'), msg = document.getElementById('msg');
 
   // מפת ההגעה נפתחת בחלון מודל. הרקע וכפתור הסגירה קבועים, וההגדלה (צביטה, גלגלת, הקשה כפולה) והגרירה פועלות רק על המפה עצמה

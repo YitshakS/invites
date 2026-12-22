@@ -90,8 +90,8 @@
     /* עורך נוסח הדף (Quill): מדמה את דף ההזמנה, כיוון מימין לשמאל ויישור למרכז כברירת מחדל */
     #tplTb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f6f3ee; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; font-size: .82rem; }
     #tplTb #fFontBtn { width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* רוחב קבוע, גם כשהשם ארוך או ריק */
-    #tplTb .tb-set:last-child { margin-inline-start: auto; } /* קבוצת ההוספה צמודה לקצה */
     #tplTb .tb-set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; } /* תווית + הקבוצה שלה, נשארות יחד */
+    #tplTb #fUndo, #tplTb #fRedo { font-size: 1.35rem; line-height: 1; min-width: 40px; } /* חיצים גדולים וברורים */
     #tplTb .tb-lbl { font-size: .8rem; color: var(--muted); }
     @media (max-width: 640px) { #tplTb .tb-set { flex: 1 1 100%; padding-top: 6px; border-top: 1px solid var(--line); } #tplTb .tb-lbl { flex: 1 1 100%; } } /* בטלפון: כל קבוצה בבלוק משלה, התווית מעל והכפתורים מתחתיה */
     #tplEd.ql-container { border-radius: 0 0 10px 10px; background: #fff; font-size: 1rem; min-height: 260px; }
@@ -204,6 +204,9 @@
                 <button type="button" id="fUndo" title="ביטול הפעולה האחרונה (Ctrl+Z)" aria-label="ביטול" disabled>↶</button>
                 <button type="button" id="fRedo" title="החזרת הפעולה שבוטלה (Ctrl+Y)" aria-label="חזרה" disabled>↷</button>
               </span>
+              <span class="btn-group sm">
+                <button type="button" id="fClean" title="הסרת כל העיצוב מהטקסט שנבחר">ניקוי עיצוב</button>
+              </span>
               <span class="tb-set"><span class="tb-lbl">טקסט:</span>
               <span class="btn-group sm">
                 <button type="button" data-f="bold" id="fB" title="מודגש"><b>מודגש</b></button>
@@ -241,13 +244,11 @@
                 <option value="{שם פרטי}">שם פרטי</option>
                 <option value="{שם משפחה}">שם משפחה</option>
                 <option value="__forms">צורות פנייה…</option>
-                <option value="__img">תמונה…</option>
               </select>
-              </span>
-              <span class="tb-set">
               <span class="btn-group sm">
-                <button type="button" id="fClean" title="הסרת כל העיצוב מהטקסט שנבחר">ניקוי עיצוב</button>
+                <button type="button" id="fPic" title="העלאת תמונה (הזמנה או מפה) למקום הסמן. העלאה נוספת מחליפה אותה">תמונה</button>
               </span>
+              <input type="file" id="fPicFile" accept="image/*" hidden>
               </span>
             </div>
             <div id="tplEd"></div>
@@ -512,6 +513,9 @@
   let shImgData = '', shImgDirty = false, shImgSaved = false, shImgChecked = false;
   // ---- עורך נוסח הדף (Quill). נטען רק כשפותחים את לשונית הנוסחים. העיצוב נשמר בתוך הטקסט (style) ומנוקה ב-sanitizeHtml לפני שמירה ותצוגה ----
   let quill = null, quillP = null, pendingPage = null, pendingDefault = false, defaultSnap = null; // defaultSnap: תוכן העורך כשהוא עדיין ברירת המחדל שלא נערכה
+  // תמונת נוסח הדף ({תמונה}): pgImgData = נבחרה ועוד לא נשמרה, pgImgSaved = קיים בשרת img/page.jpg
+  let pgImgData = '', pgImgSaved = false;
+  const PAGE_TOKEN = /\{\s*תמונה\s*\}/;
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); }
   function ensureQuill() {
     if (quillP) return quillP;
@@ -608,12 +612,17 @@
           validate: a => a.every(Boolean) ? '' : 'יש למלא את כל ארבע ההטיות' });
         if (v !== null) { if (last) quill.setSelection(last); ins('{' + v.join('|') + '}'); }
       };
-      const pic = async () => {
-        const v = await promptDlg({ title: 'תמונה', text: 'שם קובץ התמונה, כפי שהוא בתיקיית img של האירוע (למשל invitation.jpg). הקובץ עצמו צריך להיות בתיקייה.', placeholder: 'invitation.jpg', dir: 'ltr', ok: 'הוספה',
-          validate: x => /^[^\s{}|\\/]+\.(jpe?g|png|webp|gif)$/i.test(x) ? '' : 'שם קובץ תקין, בלי רווחים, שמסתיים ב-jpg, png, webp או gif' });
-        if (v !== null) { if (last) quill.setSelection(last); ins('{' + v + '}'); }
+      $('#fIns').onchange = e => { const v = e.target.value; e.target.value = ''; if (v === '__forms') forms(); else if (v) { if (last) quill.setSelection(last); ins(v); } };
+      $('#fPic').onclick = () => $('#fPicFile').click();
+      $('#fPicFile').onchange = async e => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (!f) return;
+        const out = $('#tplMsgOut');
+        try { pgImgData = await fitImage(f); } catch (err) { out.textContent = '⚠️ לא ניתן לקרוא את הקובץ'; return; }
+        if (!PAGE_TOKEN.test(quill.getText())) { if (last) quill.setSelection(last); ins('{תמונה}'); }
+        out.textContent = 'התמונה תועלה בשמירה';
+        textPreview();
       };
-      $('#fIns').onchange = e => { const v = e.target.value; e.target.value = ''; if (v === '__img') pic(); else if (v === '__forms') forms(); else if (v) { if (last) quill.setSelection(last); ins(v); } };
     });
     return quillP;
   }
@@ -685,7 +694,7 @@
   }
   function sendTpl() {
     const f = $('#tplFrame');
-    if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'tpl', page: pageVal(), shuttles: shuttleDefs.map(x => ({ name: x.name })) }, location.origin);
+    if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'tpl', page: pageVal(), image: pgImgData, shuttles: shuttleDefs.map(x => ({ name: x.name })) }, location.origin);
   }
   window.addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
@@ -706,20 +715,28 @@
     const imgCheck = CONFIG.API_URL ? fetch(EVENT_DIR + 'img/share.jpg', { method: 'HEAD' }).then(r => r.ok) : Promise.resolve(!!localStorage.getItem('mockShareImage')); // בדמו אין קובץ בשרת
     imgCheck.catch(() => false).then(ok => { shImgSaved = ok; shImgChecked = true; syncShImg(); textPreview(); render(); });
     syncShImg();
+    pgImgData = ''; pgImgSaved = false;
+    const pgCheck = CONFIG.API_URL ? fetch(EVENT_DIR + 'img/page.jpg', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok) : Promise.resolve(!!localStorage.getItem('mockPageImage'));
+    pgCheck.catch(() => false).then(ok => { pgImgSaved = ok; });
   }
-  // תמונה שנבחרה: מוקטנת ל-1200 על 630 (חיתוך למרכז) ונשמרת כ-JPEG. אם הקובץ גדול, האיכות יורדת עד שהוא קטן מספיק לשליחה
-  function fitShareImage(file) {
+  // תמונה שנבחרה מוקטנת ונשמרת כ-JPEG: קודם יורדת האיכות, עד שהקובץ קטן מספיק להעלאה.
+  // box = [רוחב, גובה]: מידה קבועה עם חיתוך למרכז (תמונת התצוגה). בלי box: רוחב 1200 לכל היותר בלי חיתוך, ואם צריך גם הרוחב קטן (תמונת הנוסח)
+  function fitImage(file, box) {
     return new Promise((ok, bad) => {
       const url = URL.createObjectURL(file), im = new Image();
       im.onload = () => {
-        const c = document.createElement('canvas'); c.width = 1200; c.height = 630;
-        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 630);
-        const s = Math.max(1200 / im.width, 630 / im.height), w = im.width * s, h = im.height * s;
-        x.drawImage(im, (1200 - w) / 2, (630 - h) / 2, w, h);
-        URL.revokeObjectURL(url);
-        let q = .85, d = c.toDataURL('image/jpeg', q);
-        while (d.length > 520000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); }
-        ok(d);
+        const c = document.createElement('canvas'), minQ = box ? .4 : .55;
+        let w = box ? box[0] : Math.min(1200, im.width), q = .85, d;
+        for (;;) {
+          c.width = w; c.height = box ? box[1] : Math.round(im.height * w / im.width);
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          const s = Math.max(c.width / im.width, c.height / im.height), iw = im.width * s, ih = im.height * s;
+          x.drawImage(im, (c.width - iw) / 2, (c.height - ih) / 2, iw, ih);
+          d = c.toDataURL('image/jpeg', q);
+          if (d.length <= 520000) break;
+          if (q > minQ) q -= .1; else if (!box) w = Math.round(w * .85); else break;
+        }
+        URL.revokeObjectURL(url); ok(d);
       };
       im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('image')); };
       im.src = url;
@@ -755,7 +772,7 @@
   $('#shImgFile').onchange = async e => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
-    try { shImgData = await fitShareImage(f); shImgDirty = true; $('#shImgMsg').textContent = 'התמונה תוחלף בשמירה'; syncShImg(); textPreview(); }
+    try { shImgData = await fitImage(f, [1200, 630]); shImgDirty = true; $('#shImgMsg').textContent = 'התמונה תוחלף בשמירה'; syncShImg(); textPreview(); }
     catch (err) { $('#shImgMsg').textContent = '⚠️ לא ניתן לקרוא את הקובץ'; }
   };
   $('#tplMsg').oninput = $('#shTitle').oninput = $('#shDesc').oninput = textPreview;
@@ -764,11 +781,22 @@
     const out = $('#tplMsgOut'); out.textContent = 'שומר…';
     try {
       const page = pageVal();
-      const r = await call('saveSettings', { page, message: settings.message || '' });
+      const used = PAGE_TOKEN.test(quill ? quill.getText() : page);
+      const data = { page, message: settings.message || '' };
+      if (used && pgImgData) data.pageImage = pgImgData.split(',')[1];
+      // תמונה שמורה שאינה בנוסח לא נמחקת בשקט: שואלים
+      else if (!used && pgImgSaved && await warnDlg('התמונה השמורה לא מופיעה בנוסח, ולכן לא תוצג. למחוק אותה מהאתר?', { ok: 'מחיקה', cancel: 'השארה' })) data.deletePageImage = true;
+      const r = await call('saveSettings', data);
       if (!r.ok) throw new Error(r.error);
       settings.page = page;
       render(); // כפתורי השליחה לפי הנוסח החדש
-      out.textContent = '✔ נשמר';
+      let msg = used && !pgImgData && !pgImgSaved ? '✔ נשמר, אבל לא הועלתה תמונה ל-{תמונה}' : '✔ נשמר';
+      if (data.pageImage) {
+        if (r.pageImage === 'uploaded') { pgImgData = ''; pgImgSaved = true; msg = CONFIG.API_URL ? '✔ נשמר. התמונה מתעדכנת באתר תוך דקה או שתיים' : '✔ נשמר'; }
+        else msg = '⚠️ הנוסח נשמר, אבל התמונה לא הועלתה' + (r.pageImage ? '' : ' (יש לעדכן את השרת)');
+      }
+      if (data.deletePageImage) { if (r.pageImage === 'deleted') pgImgSaved = false; else msg = '⚠️ הנוסח נשמר, אבל התמונה לא נמחקה'; }
+      out.textContent = msg;
     } catch (e) { out.textContent = '⚠️ השמירה נכשלה'; }
   };
   $('#waSave').onclick = async () => {

@@ -101,10 +101,13 @@ function doPost(e) {
           if (JSON.stringify(readShare_()) !== before) build = triggerBuild_();
         }
         // תמונת תצוגת הקישור: נשמרת בקומיט לריפו, והקומיט עצמו מפעיל את בניית האתר (לכן אין צורך בהפעלה נוספת)
-        if (d.shareImage) { image = saveShareImage_(String(d.shareImage)); if (image === 'uploaded') build = 'started'; }
-        return json_({ ok: true, build, image });
+        if (d.shareImage) { image = saveImage_(String(d.shareImage), 'share.jpg', 'תמונת תצוגת הקישור'); if (image === 'uploaded') build = 'started'; }
+        let pageImage = 'none'; // תמונת נוסח הדף ({תמונה}): img/page.jpg
+        if (d.pageImage) pageImage = saveImage_(String(d.pageImage), 'page.jpg', 'תמונת נוסח ההזמנה');
+        else if (d.deletePageImage) pageImage = deleteImage_('page.jpg', 'תמונת נוסח ההזמנה');
+        return json_({ ok: true, build, image, pageImage });
       });
-      case 'deleteShareImage': return withLock_(() => json_({ ok: true, image: deleteShareImage_() }));
+      case 'deleteShareImage': return withLock_(() => json_({ ok: true, image: deleteImage_('share.jpg', 'תמונת תצוגת הקישור') }));
       case 'add': return withLock_(() => add_(d.guests || []));
       case 'setSent': return withLock_(() => setSent_(d));
       case 'update': return withLock_(() => update_(d));
@@ -187,16 +190,16 @@ function triggerBuild_() {
   }
 }
 
-// שומר את תמונת תצוגת הקישור (JPEG ב-base64) בריפו: events/<אירוע>/img/share.jpg, ודורס את התמונה הקודמת (הגרסאות הישנות נשארות בהיסטוריית git).
+// שומר תמונה (JPEG ב-base64) בריפו: events/<אירוע>/img/<name>, ודורס את התמונה הקודמת (הגרסאות הישנות נשארות בהיסטוריית git).
 // דורש ב-Script Properties, בנוסף ל-GITHUB_REPO: GITHUB_TOKEN עם הרשאת Contents: Read and write, ו-EVENT_SLUG (שם תיקיית האירוע, למשל hana-veltzer).
 // מחזיר: uploaded, no_token (חסרה הגדרה), too_big, bad_image או failed.
-function saveShareImage_(b64) {
+function saveImage_(b64, name, label) {
   const p = PropertiesService.getScriptProperties();
   const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = p.getProperty('EVENT_SLUG');
   if (!token || !repo || !slug) return 'no_token';
   if (b64.length > 700000) return 'too_big';
   if (b64.indexOf('/9j/') !== 0) return 'bad_image'; // תחילת קובץ JPEG
-  const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + encodeURIComponent(slug) + '/img/share.jpg';
+  const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + encodeURIComponent(slug) + '/img/' + name;
   const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   try {
     let sha;
@@ -205,7 +208,7 @@ function saveShareImage_(b64) {
     else if (cur.getResponseCode() !== 404) return 'failed';
     const r = UrlFetchApp.fetch(url, {
       method: 'put', contentType: 'application/json', headers, muteHttpExceptions: true,
-      payload: JSON.stringify({ message: 'החלפת תמונת תצוגת הקישור (' + slug + ') מלוח הניהול', content: b64, branch: 'main', sha })
+      payload: JSON.stringify({ message: 'החלפת ' + label + ' (' + slug + ') מלוח הניהול', content: b64, branch: 'main', sha })
     });
     const code = r.getResponseCode();
     return code === 200 || code === 201 ? 'uploaded' : 'failed';
@@ -214,13 +217,13 @@ function saveShareImage_(b64) {
   }
 }
 
-// מוחק את תמונת תצוגת הקישור שהועלתה (events/<אירוע>/img/share.jpg). אחרי המחיקה הבנייה חוזרת לתמונת ברירת המחדל. אותן הגדרות כמו בשמירה.
+// מוחק תמונה שהועלתה (events/<אירוע>/img/<name>). אחרי מחיקת share.jpg הבנייה חוזרת לתמונת ברירת המחדל. אותן הגדרות כמו בשמירה.
 // מחזיר: deleted, none (אין תמונה שמורה), no_token או failed.
-function deleteShareImage_() {
+function deleteImage_(name, label) {
   const p = PropertiesService.getScriptProperties();
   const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO'), slug = p.getProperty('EVENT_SLUG');
   if (!token || !repo || !slug) return 'no_token';
-  const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + encodeURIComponent(slug) + '/img/share.jpg';
+  const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + encodeURIComponent(slug) + '/img/' + name;
   const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   try {
     const cur = UrlFetchApp.fetch(url + '?ref=main', { headers, muteHttpExceptions: true });
@@ -228,7 +231,7 @@ function deleteShareImage_() {
     if (cur.getResponseCode() !== 200) return 'failed';
     const r = UrlFetchApp.fetch(url, {
       method: 'delete', contentType: 'application/json', headers, muteHttpExceptions: true,
-      payload: JSON.stringify({ message: 'מחיקת תמונת תצוגת הקישור (' + slug + ') מלוח הניהול', sha: JSON.parse(cur.getContentText()).sha, branch: 'main' })
+      payload: JSON.stringify({ message: 'מחיקת ' + label + ' (' + slug + ') מלוח הניהול', sha: JSON.parse(cur.getContentText()).sha, branch: 'main' })
     });
     return r.getResponseCode() === 200 ? 'deleted' : 'failed';
   } catch (err) {
