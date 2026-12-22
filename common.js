@@ -82,7 +82,7 @@ const HEB_FONTS = [
   'Rubik Moonrocks', 'Rubik Pixels', 'Rubik Puddles', 'Rubik Scribble', 'Rubik Spray Paint', 'Rubik Storm',
   'Rubik Vinyl', 'Rubik Wet Paint'
 ]; // כל הגופנים של Google Fonts שיש בהם עברית (62), הנפוצים קודם והדקורטיביים בסוף
-const FONT_WHITELIST = HEB_FONTS.concat(['Georgia', 'Arial']);
+const FONT_WHITELIST = HEB_FONTS.concat(['Arial']);
 const fontsLoaded = new Set();
 function fontsUrl(names, text) {
   return 'https://fonts.googleapis.com/css2?' + names.map(n => 'family=' + encodeURIComponent(n).replace(/%20/g, '+')).join('&') + '&display=swap' + (text ? '&text=' + encodeURIComponent(text) : '');
@@ -353,6 +353,18 @@ function comboInit(root, o) {
 
 // כפתור אייקון (מחיקה, צפיה). cls: danger (אדום) או info (כחול). extra: מחלקה נוספת כ-hook לקוד. attrs: מאפיינים נוספים
 const ICONS = {
+  // אייקוני סרגל העריכה
+  undo: '<path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
+  redo: '<path d="M15 14l4 -4l-4 -4"/><path d="M19 10h-11a4 4 0 1 0 0 8h1"/>',
+  bold: '<path d="M7 5h6a3.5 3.5 0 0 1 0 7h-6z"/><path d="M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7"/>',
+  italic: '<path d="M11 5h6"/><path d="M7 19h6"/><path d="M14 5l-4 14"/>',
+  underline: '<path d="M7 5v5a5 5 0 0 0 10 0v-5"/><path d="M5 19h14"/>',
+  alignRight: '<path d="M4 6h16"/><path d="M10 12h10"/><path d="M6 18h14"/>',
+  alignCenter: '<path d="M4 6h16"/><path d="M8 12h8"/><path d="M6 18h12"/>',
+  alignLeft: '<path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/>',
+  dirRtl: '<path d="M16 4h-6.5a3.5 3.5 0 0 0 0 7h.5"/><path d="M14 15v-11"/><path d="M10 15v-11"/><path d="M5 19h14"/><path d="M7 21l-2 -2l2 -2"/>',
+  dirLtr: '<path d="M16 4h-6.5a3.5 3.5 0 0 0 0 7h.5"/><path d="M14 15v-11"/><path d="M10 15v-11"/><path d="M5 19h14"/><path d="M17 21l2 -2l-2 -2"/>',
+  photo: '<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M3 16l5 -5c.9 -.9 2.1 -.9 3 0l5 5"/><path d="M14 14l1 -1c.9 -.9 2.1 -.9 3 0l3 3"/>',
   trash: '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>',
   eye: '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/>',
   link: '<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>'

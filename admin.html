@@ -89,9 +89,16 @@
     .prevh { font-weight: bold; margin: 6px 0 0; }
     /* עורך נוסח הדף (Quill): מדמה את דף ההזמנה, כיוון מימין לשמאל ויישור למרכז כברירת מחדל */
     #tplTb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f6f3ee; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; font-size: .82rem; }
-    #tplTb #fFontBtn { width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* רוחב קבוע, גם כשהשם ארוך או ריק */
+    #tplTb #fFontBtn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 12em; } /* רוחב קבוע, גם כשהשם ארוך או ריק */
+    #tplTb #fFontBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #tplTb #fFontBtn b { font-weight: normal; font-size: 1rem; white-space: nowrap; }
     #tplTb .tb-set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; } /* תווית + הקבוצה שלה, נשארות יחד */
-    #tplTb #fUndo, #tplTb #fRedo { font-size: 1.35rem; line-height: 1; min-width: 40px; } /* חיצים גדולים וברורים */
+    #tplTb button[data-icon] { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; } /* כפתורי אייקון */
+    #tplTb [data-icon] svg { display: block; }
+    #tplTb .color-pick { position: relative; flex-direction: column; justify-content: center; gap: 2px; box-sizing: border-box; width: 38px; height: 30px; background: #fff; border: 1px solid var(--line); border-radius: 8px; line-height: 1; font-size: .95rem; } /* A ופס בצבע הנוכחי */
+    #tplTb .color-pick i { width: 20px; height: 5px; background: var(--c); }
+    #tplTb .color-pick.mixed i { background: none; box-shadow: inset 0 0 0 1px #bbb; } /* צבע מעורב או שאין סמן */
+    #tplTb .color-pick input[type=color] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
     #tplTb .tb-lbl { font-size: .8rem; color: var(--muted); }
     @media (max-width: 640px) { #tplTb .tb-set { flex: 1 1 100%; padding-top: 6px; border-top: 1px solid var(--line); } #tplTb .tb-lbl { flex: 1 1 100%; } } /* בטלפון: כל קבוצה בבלוק משלה, התווית מעל והכפתורים מתחתיה */
     #tplEd.ql-container { border-radius: 0 0 10px 10px; background: #fff; font-size: 1rem; min-height: 260px; }
@@ -201,40 +208,40 @@
             <label>נוסח ההזמנה</label>
             <div id="tplTb" role="toolbar" aria-label="עיצוב הטקסט">
               <span class="btn-group sm">
-                <button type="button" id="fUndo" title="ביטול הפעולה האחרונה (Ctrl+Z)" aria-label="ביטול" disabled>↶</button>
-                <button type="button" id="fRedo" title="החזרת הפעולה שבוטלה (Ctrl+Y)" aria-label="חזרה" disabled>↷</button>
+                <button type="button" id="fUndo" title="ביטול הפעולה האחרונה (Ctrl+Z)" disabled aria-label="ביטול" data-icon="undo"></button>
+                <button type="button" id="fRedo" title="החזרת הפעולה שבוטלה (Ctrl+Y)" disabled aria-label="חזרה" data-icon="redo"></button>
               </span>
               <span class="btn-group sm">
                 <button type="button" id="fClean" title="הסרת כל העיצוב מהטקסט שנבחר">ניקוי עיצוב</button>
               </span>
               <span class="tb-set"><span class="tb-lbl">טקסט:</span>
-              <span class="btn-group sm">
-                <button type="button" data-f="bold" id="fB" title="מודגש"><b>מודגש</b></button>
-                <button type="button" data-f="italic" id="fI" title="נטוי"><i>נטוי</i></button>
-                <button type="button" data-f="underline" id="fU" title="קו תחתון"><u>קו תחתון</u></button>
-              </span>
-              <select id="fSize" class="select-sm" title="גודל טקסט"><option value="__m" hidden>גודל:</option><option value="0.9em">גודל: קטן</option><option value="" selected>גודל: רגיל</option><option value="1.3em">גודל: בינוני</option><option value="1.7em">גודל: גדול</option><option value="2.2em">גודל: ענק</option></select>
               <span class="combo">
-                <button type="button" id="fFontBtn" class="select-sm" title="גופן">גופן: Varela Round</button>
+                <button type="button" id="fFontBtn" class="select-sm" title="גופן" aria-label="גופן"><b>אבג</b><span dir="ltr">Varela Round</span></button>
                 <div class="combo-panel" hidden>
                   <input type="search" class="combo-q" placeholder="חיפוש גופן" autocomplete="off" aria-label="חיפוש גופן">
                   <div class="combo-list"></div>
                 </div>
               </span>
-              <label class="color-pick" title="צבע טקסט">צבע <input type="color" id="fColor" value="#7a5a3c"></label>
+              <select id="fSize" class="select-sm" title="גודל טקסט"><option value="__m" hidden>גודל:</option><option value="0.9em">גודל: קטן</option><option value="" selected>גודל: רגיל</option><option value="1.3em">גודל: בינוני</option><option value="1.7em">גודל: גדול</option><option value="2.2em">גודל: ענק</option></select>
               <span class="btn-group sm">
-                <button type="button" id="fLink" title="הפיכת הטקסט שנבחר לקישור">קישור</button>
+                <button type="button" data-f="bold" id="fB" title="מודגש" aria-label="מודגש" data-icon="bold"></button>
+                <button type="button" data-f="italic" id="fI" title="נטוי" aria-label="נטוי" data-icon="italic"></button>
+                <button type="button" data-f="underline" id="fU" title="קו תחתון" aria-label="קו תחתון" data-icon="underline"></button>
+              </span>
+              <label class="color-pick" title="צבע טקסט"><b aria-hidden="true">A</b><i aria-hidden="true"></i><input type="color" id="fColor" aria-label="צבע טקסט" value="#7a5a3c"></label>
+              <span class="btn-group sm">
+                <button type="button" id="fLink" title="הפיכת הטקסט שנבחר לקישור" aria-label="קישור" data-icon="link"></button>
               </span>
               </span>
               <span class="tb-set"><span class="tb-lbl">פסקה:</span>
               <span class="btn-group sm">
-                <button type="button" data-a="right" title="יישור לימין">ימין</button>
-                <button type="button" data-a="center" title="יישור למרכז">מרכז</button>
-                <button type="button" data-a="left" title="יישור לשמאל">שמאל</button>
+                <button type="button" data-a="right" title="יישור לימין" aria-label="יישור לימין" data-icon="alignRight"></button>
+                <button type="button" data-a="center" title="יישור למרכז" aria-label="יישור למרכז" data-icon="alignCenter"></button>
+                <button type="button" data-a="left" title="יישור לשמאל" aria-label="יישור לשמאל" data-icon="alignLeft"></button>
               </span>
               <span class="btn-group sm" title="כיוון כתיבה של הפסקה">
-                <button type="button" data-d="rtl" title="כיוון כתיבה מימין לשמאל (עברית)">ימין לשמאל</button>
-                <button type="button" data-d="ltr" title="כיוון כתיבה משמאל לימין (אנגלית)">שמאל לימין</button>
+                <button type="button" data-d="rtl" title="כיוון כתיבה מימין לשמאל (עברית)" aria-label="ימין לשמאל" data-icon="dirRtl"></button>
+                <button type="button" data-d="ltr" title="כיוון כתיבה משמאל לימין (אנגלית)" aria-label="שמאל לימין" data-icon="dirLtr"></button>
               </span>
               </span>
               <span class="tb-set"><span class="tb-lbl">הוספה:</span>
@@ -246,7 +253,7 @@
                 <option value="__forms">צורות פנייה…</option>
               </select>
               <span class="btn-group sm">
-                <button type="button" id="fPic" title="העלאת תמונה (הזמנה או מפה) למקום הסמן. העלאה נוספת מחליפה אותה">תמונה</button>
+                <button type="button" id="fPic" title="העלאת תמונה (הזמנה או מפה) למקום הסמן. העלאה נוספת מחליפה אותה" aria-label="תמונה" data-icon="photo"></button>
               </span>
               <input type="file" id="fPicFile" accept="image/*" hidden>
               </span>
@@ -516,6 +523,18 @@
   // תמונת נוסח הדף ({תמונה}): pgImgData = נבחרה ועוד לא נשמרה, pgImgSaved = קיים בשרת img/page.jpg
   let pgImgData = '', pgImgSaved = false;
   const PAGE_TOKEN = /\{\s*תמונה\s*\}/;
+  document.querySelectorAll('#tplTb [data-icon]').forEach(el => { el.innerHTML = iconSvg(el.dataset.icon, 19); });
+  // הפס שמתחת לאות A מציג את הצבע הנוכחי
+  const colorBar = () => { $('#fColor').parentElement.style.setProperty('--c', $('#fColor').value); };
+  colorBar();
+  // כפתור הגופן: שם הגופן ודוגמת אותיות באותו גופן. ריק כשבבחירה כמה גופנים
+  const fontLabel = name => {
+    const [sample, n] = $('#fFontBtn').children;
+    n.textContent = name; sample.textContent = name ? 'אבג' : '';
+    sample.style.fontFamily = name ? "'" + name + "', sans-serif" : '';
+    ensureFonts([name]);
+  };
+  fontLabel('Varela Round');
   function loadCss(href) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); }
   function ensureQuill() {
     if (quillP) return quillP;
@@ -536,12 +555,12 @@
       // בורר גופנים עם חיפוש: כל גופני Google Fonts שיש בהם עברית. בקשה אחת קלה (רק אותיות הדוגמה) כדי להציג כל גופן בצורתו, והגופן המלא נטען רק כשבוחרים אותו
       loadCss(fontsUrl(HEB_FONTS, 'אבגדהוזחטיכלמנסעפצקרשתךםןףץ ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'));
       // שמות בעברית לחיפוש (בנוסף לשם הלועזי). משפחת Rubik כולה: "רוביק"
-      const ALIAS = { 'Heebo': 'היבו הייבו', 'Assistant': 'אסיסטנט', 'Rubik': 'רוביק', 'Varela Round': 'וארלה ורלה ראונד ברירת מחדל', 'Secular One': 'סקולר', 'Frank Ruhl Libre': 'פרנק רוהל ריהל', 'David Libre': 'דוד דויד', 'Suez One': 'סואץ', 'Alef': 'אלף', 'Miriam Libre': 'מרים', 'Noto Sans Hebrew': 'נוטו סאנס', 'Noto Serif Hebrew': 'נוטו סריף', 'IBM Plex Sans Hebrew': 'פלקס', 'Open Sans': 'אופן סאנס', 'Arimo': 'אריימו', 'Tinos': 'טינוס', 'Karantina': 'קרנטינה', 'Amatic SC': 'אמטיק', 'Bellefair': 'בלפייר', 'Bona Nova': 'בונה נובה', 'Bona Nova SC': 'בונה נובה', 'Cardo': 'קרדו', 'Fredoka': 'פרדוקה', 'Gveret Levin': 'גברת לוין כתב יד', 'Libertinus Serif': 'ליברטינוס', 'Lunasima': 'לונסימה', 'M PLUS 1p': 'אם פלוס', 'M PLUS Rounded 1c': 'אם פלוס', 'Noto Rashi Hebrew': 'רשי רש"י', 'Playpen Sans Hebrew': 'פלייפן כתב יד', 'Solitreo': 'סוליטריאו כתב יד', 'Google Sans': 'גוגל סאנס', 'Cousine': 'קוזין', 'Cascadia Code': 'קסקדיה', 'Cascadia Mono': 'קסקדיה', 'Handjet': 'האנדג\'ט', 'Georgia': 'ג\'ורג\'יה', 'Arial': 'אריאל' };
+      const ALIAS = { 'Heebo': 'היבו הייבו', 'Assistant': 'אסיסטנט', 'Rubik': 'רוביק', 'Varela Round': 'וארלה ורלה ראונד ברירת מחדל', 'Secular One': 'סקולר', 'Frank Ruhl Libre': 'פרנק רוהל ריהל', 'David Libre': 'דוד דויד', 'Suez One': 'סואץ', 'Alef': 'אלף', 'Miriam Libre': 'מרים', 'Noto Sans Hebrew': 'נוטו סאנס', 'Noto Serif Hebrew': 'נוטו סריף', 'IBM Plex Sans Hebrew': 'פלקס', 'Open Sans': 'אופן סאנס', 'Arimo': 'אריימו', 'Tinos': 'טינוס', 'Karantina': 'קרנטינה', 'Amatic SC': 'אמטיק', 'Bellefair': 'בלפייר', 'Bona Nova': 'בונה נובה', 'Bona Nova SC': 'בונה נובה', 'Cardo': 'קרדו', 'Fredoka': 'פרדוקה', 'Gveret Levin': 'גברת לוין כתב יד', 'Libertinus Serif': 'ליברטינוס', 'Lunasima': 'לונסימה', 'M PLUS 1p': 'אם פלוס', 'M PLUS Rounded 1c': 'אם פלוס', 'Noto Rashi Hebrew': 'רשי רש"י', 'Playpen Sans Hebrew': 'פלייפן כתב יד', 'Solitreo': 'סוליטריאו כתב יד', 'Google Sans': 'גוגל סאנס', 'Cousine': 'קוזין', 'Cascadia Code': 'קסקדיה', 'Cascadia Mono': 'קסקדיה', 'Handjet': 'האנדג\'ט', 'Arial': 'אריאל' };
       const aliasOf = n => ALIAS[n] || (n.startsWith('Rubik') ? 'רוביק' : '');
       const DEF = 'Varela Round';
       comboInit($('.combo'), {
-        items: [{ v: '', label: 'אבג שלום', sub: 'Varela Round (ברירת מחדל)', hint: aliasOf(DEF), style: "font-family:'Varela Round', sans-serif" }]
-          .concat(FONT_WHITELIST.filter(n => n !== DEF).map(n => ({ v: n, label: 'אבג שלום', sub: n, hint: aliasOf(n), style: "font-family:'" + n + "', sans-serif" }))),
+        items: [{ v: '', label: 'אבג', sub: 'Varela Round (ברירת מחדל)', hint: aliasOf(DEF), style: "font-family:'Varela Round', sans-serif" }]
+          .concat(FONT_WHITELIST.filter(n => n !== DEF).map(n => ({ v: n, label: 'אבג', sub: n, hint: aliasOf(n), style: "font-family:'" + n + "', sans-serif" }))),
         // פתיחה: שם הגופן הנוכחי בתיבת החיפוש, והוא מואר ברשימה
         onOpen: () => { const f = last ? quill.getFormat(last) : quill.getFormat(); return { query: f.font || DEF, value: f.font && f.font !== DEF ? f.font : '' }; },
         onPick: v => { if (v) ensureFonts([v]); fmt('font', v); }
@@ -558,6 +577,7 @@
         $('#fB').classList.toggle('on', !!f.bold); $('#fI').classList.toggle('on', !!f.italic); $('#fU').classList.toggle('on', !!f.underline);
         const hex = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null); };
         $('#fColor').value = hex(f.color) || hex(getComputedStyle(quill.root).color) || '#000000'; // בלי צבע מפורש: צבע הטקסט הרגיל
+        colorBar();
         $('#fLink').classList.toggle('on', !!f.link);
         // האם בבחירה יש כמה ערכים שונים של אותו עיצוב
         const sel = quill.getSelection() || last, mixedSet = {};
@@ -568,7 +588,7 @@
         }
         $('#fColor').parentElement.classList.toggle('mixed', !!mixedSet.color);
         $('#fSize').value = mixedSet.size ? '__m' : (f.size || '');
-        $('#fFontBtn').textContent = 'גופן: ' + (mixedSet.font ? '' : (f.font || 'Varela Round')) ;
+        fontLabel(mixedSet.font ? '' : (f.font || 'Varela Round'));
         // יישור הוא תכונה של פסקה: נדלק רק אם כל הפסקאות הנבחרות באותו יישור (בלי יישור מפורש = מרכז)
         const aligns = new Set(sel ? quill.getLines(sel.index, sel.length || 1).map(l => l.formats().align || 'center') : ['center']);
         const al = aligns.size === 1 ? [...aligns][0] : null;
@@ -586,6 +606,7 @@
       document.querySelectorAll('#tplTb [data-d]').forEach(b => b.onclick = () => fmt('direction', b.dataset.d === 'rtl' ? false : 'ltr'));
       document.querySelectorAll('#tplTb [data-a]').forEach(b => b.onclick = () => fmt('align', b.dataset.a === 'center' ? false : b.dataset.a));
       $('#fSize').onchange = e => fmt('size', e.target.value);
+      $('#fColor').oninput = colorBar;
       $('#fColor').onchange = e => fmt('color', e.target.value);
       $('#fClean').onclick = () => { quill.focus(); if (last) quill.setSelection(last); const r = quill.getSelection(); if (r) quill.removeFormat(r.index, r.length, 'user'); sync(); };
       $('#fLink').onclick = async () => {
