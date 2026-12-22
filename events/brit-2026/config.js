@@ -1,7 +1,7 @@
 // הגדרות האירוע. כל הנתיבים יחסיים לתיקייה הזו.
 // הנוסחים (נוסח הדף ונוסח הוואטסאפ) נשמרים בגיליון ונערכים בדף הניהול, בלשונית "נוסחי ההזמנות".
 window.CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbza3nzwuP0mCGCZoVjnNQxd0tUPKknyodH5s0kzQZxeHQhATqJRFZi7asBpvpW9FxqZ/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzPd5HH6st_ED0fE4v7CHXsD40ysaLTkWP3Zabt1Jy8m0vaPA3z1f9wJFHCOi8vy-Yz/exec?e=brit-2026',
 
   theme: {
     bg: '#eaf3fb',

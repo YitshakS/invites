@@ -1,7 +1,7 @@
 // הגדרות האירוע. כל הנתיבים יחסיים לתיקייה הזו.
 // הנוסחים (נוסח הדף ונוסח הוואטסאפ) נשמרים בגיליון ונערכים בדף הניהול, בלשונית "נוסחים".
 window.CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbzMTaZn4k5EN9UZkz9Owwdhq5ShPsXsRfUSGE8RJej19L6dtg9W2EapSB5TX8C1Vo9D/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzPd5HH6st_ED0fE4v7CHXsD40ysaLTkWP3Zabt1Jy8m0vaPA3z1f9wJFHCOi8vy-Yz/exec?e=hana-veltzer',
 
   theme: {
     bg: '#fbf3f1',
