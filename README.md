@@ -1,6 +1,6 @@
 # invites
 
-אתר הזמנות לאירועים. כל אירוע = תיקייה ב-`events/<מזהה>/` + גיליון גוגל + פרויקט Apps Script משלו.
+אתר הזמנות לאירועים. כל אירוע = תיקייה ב-`events/<מזהה>/` + גיליון גוגל משלו. שרת Apps Script אחד משותף לכל האירועים, וגיליון ניהול פרטי עם רשימת האירועים.
 
 ## כתובות
 
@@ -10,21 +10,23 @@
 ## מבנה
 
 - `invite.js`, `common.js`, `style.css`, `admin.html`: קוד משותף לכל האירועים.
-- `events/<מזהה>/config.js`: כתובת ה-API, ערכת עיצוב (צבעים, רקע, קישוטים, מפה), ותצוגת הקישור בוואטסאפ (`share`).
+- `events/<מזהה>/config.js`: כתובת ה-API (כולל `?e=<מזהה>`) וערכת עיצוב (צבעים, רקע, קישוטים).
 - `events/<מזהה>/img/`: התמונות של האירוע.
 - `events/<מזהה>/index.html` ו-`index.html`: דפי עטיפה שנוצרים אוטומטית. אין לערוך אותם ידנית.
 - `tools/build-event.mjs`: יוצר את דפי העטיפה. וואטסאפ קורא כותרת ותמונה מקוד ה-HTML בלבד, ולכן לכל אירוע יש דף עטיפה משלו.
-- `server/Code.gs`: קוד ה-Apps Script. מועתק לכל אירוע.
+- `server/Code.gs`: קוד השרת המשותף.
 
 ## אירוע חדש
 
-1. בגיליון חדש: תוספים, Apps Script, להדביק את `server/Code.gs`, להריץ `setup` ולאשר הרשאות. הסיסמה מופיעה ביומן הביצוע (`ADMIN_TOKEN`).
-2. פריסה: Deploy, New deployment, Web app, Execute as: Me, Access: Anyone. להעתיק את כתובת ה-`/exec`.
-3. להעתיק תיקייה קיימת מ-`events/`, להחליף את `API_URL`, הכותרת, העיצוב ו-`share`. תמונת התצוגה: 1200 על 630.
+1. ליצור גיליון חדש לאירוע, ולהעתיק את המזהה שלו מהכתובת.
+2. בגיליון הניהול להוסיף שורה: שם האירוע (אותיות באנגלית, ספרות ומקף), מזהה הגיליון, סיסמת ניהול, ומפתח מזהים (מחרוזת אקראית ארוכה. לא לשנות אחרי שיש מוזמנים).
+3. להעתיק תיקייה קיימת מ-`events/`, להחליף ב-`API_URL` את הערך של `e`, ואת העיצוב.
 4. `node tools/build-event.mjs` ליצירת דף העטיפה, ואז commit ו-push.
-5. בדף הניהול, בלשונית "נוסחים": לערוך את נוסח הדף ונוסח הוואטסאפ.
+5. בדף הניהול: נוסחים, כותרות ותמונה.
 
-עדכון קוד השרת: להדביק ב-Apps Script, ואז Deploy, Manage deployments, עריכה, New version. כך הכתובת לא משתנה ולא נצברות פריסות.
+את גיליון הניהול לא משתפים: יש בו את הסיסמאות.
+
+עדכון קוד השרת: להדביק בפרויקט Apps Script המשותף, ואז Deploy, Manage deployments, עריכה, New version. כך הכתובת לא משתנה. העדכון חל על כל האירועים.
 
 ## הסעות
 
@@ -46,10 +48,9 @@
 הגדרה חד־פעמית:
 
 1. ב-GitHub: Settings, Pages, Source = GitHub Actions.
-2. ב-GitHub: Settings, Developer settings, Personal access tokens, Fine-grained token. ריפו אחד (`invites`), הרשאה Actions: Read and write.
-3. ב-Apps Script של האירוע: Project Settings, Script Properties. להוסיף `GITHUB_TOKEN` (הטוקן) ו-`GITHUB_REPO` (`YitshakS/invites`).
-4. להריץ פונקציה כלשהי מהעורך ולאשר את ההרשאה לשליחת בקשות חיצוניות, ואז Deploy, Manage deployments, עריכה, New version.
+2. ב-GitHub: Fine-grained token לריפו אחד (`invites`), עם הרשאות Actions ו-Contents: Read and write.
+3. בשרת המשותף: Project Settings, Script Properties: `GITHUB_TOKEN`, `GITHUB_REPO` (`YitshakS/invites`), `MANAGE_SHEET_ID`.
 
 בלי הטוקן השמירה עובדת, והעדכון באתר יתבצע בבנייה הבאה (כל push).
 
-**פריסת השרת לכל האירועים:** `node tools/deploy-server.mjs <אירוע>`, ראו הוראות בראש הקובץ. דף הניהול מפוצל לקבצים `components/admin-*`.
+דף הניהול מפוצל לקבצים `components/admin-*`.

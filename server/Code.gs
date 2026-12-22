@@ -21,22 +21,16 @@ const EDITABLE = { table: COL.TABLE, first: COL.FIRST, last: COL.LAST, display: 
 // שני מצבים באותו קוד:
 // 1. סקריפט שצמוד לגיליון: אירוע אחד, וההגדרות ב-Script Properties בשמן הרגיל.
 // 2. שרת משותף (סקריפט עצמאי): הכתובת כוללת ?e=<אירוע>. רשימת האירועים נמצאת בגיליון ניהול פרטי (לא משתפים אותו),
-//    שורה לכל אירוע: שם, מזהה הגיליון, סיסמת ניהול ומפתח מזהים. מזהה גיליון הניהול ב-MANAGE_SHEET_ID.
+//    שורה לכל אירוע, אחרי שורת כותרת: שם, מזהה הגיליון, סיסמת ניהול ומפתח מזהים. מזהה גיליון הניהול ב-MANAGE_SHEET_ID.
 //    GITHUB_TOKEN ו-GITHUB_REPO משותפים לכל האירועים ונשארים ב-Script Properties.
-const MANAGE_HEADERS = ['שם האירוע', 'מזהה הגיליון', 'סיסמת ניהול', 'מפתח מזהים'];
 let SLUG = ''; // האירוע של הבקשה הנוכחית בשרת משותף. ריק בסקריפט צמוד
 let EVENT = null; // שורת האירוע: { sheetId, ADMIN_TOKEN, SECRET_KEY }
 
-// בלי גיליון ניהול (לפני ההעברה) השורה נקראת מה-Script Properties
 function eventRow_(slug) {
-  const p = PropertiesService.getScriptProperties();
-  const id = p.getProperty('MANAGE_SHEET_ID');
-  if (!id) {
-    const sheetId = p.getProperty('SHEET_ID:' + slug);
-    return sheetId ? { sheetId, ADMIN_TOKEN: p.getProperty('ADMIN_TOKEN:' + slug), SECRET_KEY: p.getProperty('SECRET_KEY:' + slug) } : null;
-  }
+  const id = PropertiesService.getScriptProperties().getProperty('MANAGE_SHEET_ID');
+  if (!id) return null;
   const sh = SpreadsheetApp.openById(id).getSheets()[0], n = sh.getLastRow() - 1;
-  const r = n > 0 && sh.getRange(2, 1, n, MANAGE_HEADERS.length).getValues().find(x => String(x[0]).trim() === slug);
+  const r = n > 0 && sh.getRange(2, 1, n, 4).getValues().find(x => String(x[0]).trim() === slug);
   return r ? { sheetId: String(r[1]).trim(), ADMIN_TOKEN: String(r[2]), SECRET_KEY: String(r[3]) } : null;
 }
 
@@ -59,27 +53,6 @@ const prop_ = name => (SLUG && (name === 'ADMIN_TOKEN' || name === 'SECRET_KEY')
 const setProp_ = (name, value) => PropertiesService.getScriptProperties().setProperty(key_(name), value);
 const delProp_ = name => PropertiesService.getScriptProperties().deleteProperty(key_(name));
 const eventSlug_ = () => SLUG || PropertiesService.getScriptProperties().getProperty('EVENT_SLUG');
-
-// בשרת משותף: להריץ פעם אחת. יוצר את גיליון הניהול הפרטי ומעתיק אליו את האירועים מה-Script Properties (שלא נמחקים)
-function createManageSheet() {
-  const p = PropertiesService.getScriptProperties();
-  if (p.getProperty('MANAGE_SHEET_ID')) throw new Error('גיליון הניהול כבר קיים');
-  const all = p.getProperties();
-  const rows = Object.keys(all).filter(k => k.indexOf('SHEET_ID:') === 0).map(k => {
-    const slug = k.slice('SHEET_ID:'.length);
-    return [slug, all[k], all['ADMIN_TOKEN:' + slug] || '', all['SECRET_KEY:' + slug] || ''];
-  });
-  if (!rows.length || rows.some(r => !r[2] || !r[3])) throw new Error('חסרים נתונים של אירוע ב-Script Properties');
-  const ss = SpreadsheetApp.create('ניהול אירועים (פרטי, לא לשתף)');
-  const sh = ss.getSheets()[0];
-  sh.setName('אירועים');
-  sh.setRightToLeft(true);
-  sh.getRange(1, 1, rows.length + 1, MANAGE_HEADERS.length).setNumberFormat('@').setValues([MANAGE_HEADERS].concat(rows));
-  sh.getRange(1, 1, 1, MANAGE_HEADERS.length).setFontWeight('bold');
-  sh.setFrozenRows(1);
-  p.setProperty('MANAGE_SHEET_ID', ss.getId());
-  Logger.log(rows.length + ' אירועים: ' + ss.getUrl());
-}
 
 function setup() {
   if (!prop_('SECRET_KEY')) setProp_('SECRET_KEY', Utilities.getUuid() + Utilities.getUuid());

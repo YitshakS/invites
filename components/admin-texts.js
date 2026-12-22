@@ -146,7 +146,6 @@ function ensureQuill() {
 function setEd(html, isDefault) { ensureFonts(fontsInHtml(html)); quill.setContents(quill.clipboard.convert({ html }), 'silent'); quill.history.clear(); if (window.syncUndo) window.syncUndo(); defaultSnap = isDefault ? quill.root.innerHTML : null; syncSave(); }
 // הודעת הוואטסאפ: ברירת המחדל היא טקסט התחלתי לעריכה בלבד, ואי אפשר לשמור אותה כמו שהיא או ריקה
 let msgDefault = false;
-const WA_BLOCK = 'יש לכתוב או לערוך את הודעת הוואטסאפ לפני השמירה';
 const WA_REASONS = ['יש לכתוב או לערוך את הודעת הוואטסאפ לפני השמירה', 'יש למלא כותרת ראשית', 'יש למלא כותרת משנית', 'יש להעלות תמונת תצוגה שונה מברירת המחדל'];
 function waReason() {
   const v = $('#tplMsg').value;
