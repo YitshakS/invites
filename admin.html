@@ -675,9 +675,8 @@
     const out = $('#tplMsgOut');
     if (bad) out.textContent = SAVE_BLOCK; else if (out.textContent === SAVE_BLOCK) out.textContent = '';
   }
-  // הנוסח לעורך: HTML נטען כמו שהוא, ונוסח ישן בסימונים (**, *, !!) מומר
   function setPageEditor(page) {
-    const html = isHtmlTpl(page) ? page : legacyToHtml(page || DEFAULT_PAGE);
+    const html = page || DEFAULT_PAGE;
     if (quill) setEd(html, !page); else { pendingPage = html; pendingDefault = !page; ensureQuill().then(textPreview); }
   }
   const pageVal = () => {

@@ -1,15 +1,8 @@
-const FORM_WORDS = {
-  'יחיד': { dear: 'היקר', invite: 'להודיעך', confirm: 'לאישורך' },
-  'יחידה': { dear: 'היקרה', invite: 'להודיעך', confirm: 'לאישורך' },
-  'רבים': { dear: 'היקרים', invite: 'להודיעכם', confirm: 'לאישורכם' },
-  'רבות': { dear: 'היקרות', invite: 'להודיעכן', confirm: 'לאישורכן' }
-};
-
 // ---------- אירוע ----------
 // האירוע נקבע לפי e= בכתובת. ההגדרות והתמונות שלו יושבות ב-events/<e>/
 // נוסח הודעת הוואטסאפ ההתחלתי בלוח הניהול (טקסט לעריכה בלבד, לא נשמר). ריק או לא ערוך: אי אפשר לשמור או לשלוח
 const DEFAULT_MESSAGE = '{שם בהזמנה} {היקר|היקרה|היקרים|היקרות},\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן} על שמחת האירוע שלנו\nפרטים נוספים ואישור הגעה בקישור:\n{קישור}';
-const DEFAULT_PAGE = '**{שם בהזמנה} {היקר|היקרה|היקרים|היקרות}**\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן}\nעל שמחת האירוע שלנו\n\nשתתקיים בעז"ה\n*תאריך האירוע\nשעת האירוע\nמקום האירוע*\n\n!!על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}!!';
+const DEFAULT_PAGE = '<p><strong style="color: #7a5a3c; font-size: 1.7em">{שם בהזמנה} {היקר|היקרה|היקרים|היקרות}</strong></p><p>בשבח והודיה לה\' יתברך</p><p>אנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן}</p><p>על שמחת האירוע שלנו</p><p><br></p><p>שתתקיים בעז"ה</p><p><strong style="color: #7a5a3c">תאריך האירוע</strong></p><p><strong style="color: #7a5a3c">שעת האירוע</strong></p><p><strong style="color: #7a5a3c">מקום האירוע</strong></p><p><br></p><p><strong style="color: #c62828">על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}</strong></p>';
 // כתובת השורש של האתר (לפי המקום שממנו נטען הקובץ הזה). עובד גם מדף עטיפה שיושב ב-events/<אירוע>/
 const ROOT = new URL('.', document.currentScript.src).href;
 let EVENT = '', EVENT_DIR = '';
@@ -67,7 +60,7 @@ function fillTemplate(tpl, vars) {
   });
 }
 
-// נוסח הדף: **טקסט** כותרת, *טקסט* מודגש, [טקסט](כתובת) קישור, {שם-קובץ.jpg} תמונה מתיקיית img של האירוע (מזוהה לפי הסיומת), שורה ריקה פסקה חדשה
+// נוסח הדף: HTML כמו שהעורך שומר. {שם-קובץ.jpg} = תמונה מתיקיית img של האירוע (מזוהה לפי הסיומת)
 // ---------- נוסח דף ההזמנה ----------
 const HEB_FONTS = [
   'Heebo', 'Assistant', 'Rubik', 'Varela Round', 'Secular One', 'Frank Ruhl Libre',
@@ -95,9 +88,6 @@ function ensureFonts(names) {
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = fontsUrl(n); document.head.append(l);
 }
 const fontsInHtml = html => { const o = []; String(html || '').replace(/font-family:\s*(?:&quot;|["'])?([^;"'&<]+)/g, (m, f) => o.push(f.trim())); return o; };
-// שני פורמטים: HTML (נערך בעורך הוויזואלי, Quill) ופורמט ישן בסימונים (**, *, !!) שממשיך לעבוד ומומר ל-HTML בעורך בפתיחה הראשונה
-const isHtmlTpl = t => /^\s*<(p|h[1-6]|div|ul|ol|span|strong|br)[\s>\/]/i.test(String(t || ''));
-const ASK_SENTENCE = 'על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}';
 const PURIFY_SRC = 'https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js';
 // טעינה מוקדמת: דף ההזמנה ממתין לה לפני הציור הראשון
 const purifyReady = (typeof DOMPurify !== 'undefined' ? Promise.resolve() : loadScript(PURIFY_SRC)).then(setupPurify, () => null);
@@ -131,18 +121,6 @@ function sanitizeHtml(html) {
     ALLOWED_ATTR: ['style', 'href', 'target', 'rel', 'src', 'alt']
   });
 }
-// נוסח בפורמט הישן ל-HTML של העורך. נוסח שאין בו !!...!! מקבל בסוף את משפט השאלה האדום (כמו שהוצג עד כה)
-function legacyToHtml(tpl) {
-  const T = '#7a5a3c';
-  const rich = s => esc(s)
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
-    .replace(/!!([^!]+)!!/g, '<strong style="color: #c62828">$1</strong>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong style="color: ' + T + '; font-size: 1.7em">$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<strong style="color: ' + T + '">$1</strong>');
-  let t = String(tpl || '').trim();
-  if (t && t.indexOf('!!') < 0) t += '\n\n!!' + ASK_SENTENCE + '!!';
-  return t.split(/\n{2,}/).filter(Boolean).map(p => '<p>' + rich(p).replace(/\n/g, '<br>') + '</p>').join('');
-}
 // {תמונה} = התמונה שהועלתה מלוח הניהול (img/page.jpg). pageImgOverride: תמונה שנבחרה ועוד לא נשמרה (תצוגה מקדימה)
 const PAGE_IMG = 'page.jpg';
 let pageImgOverride = '';
@@ -151,23 +129,13 @@ function pageHtml(tpl, vars) {
   const own = () => pageImgOverride || (!CONFIG.API_URL && localStorage.getItem('mockPageImage')) || '';
   const pic = src => (src === PAGE_IMG && own()) || (/^(https?:)?\/\//.test(src) ? src : EVENT_DIR + 'img/' + src);
   const IMG = /\{\s*([^{}\s|]+\.(?:jpe?g|png|webp|gif))\s*\}/gi;
-  if (isHtmlTpl(tpl)) {
-    const safe = {};
-    Object.keys(vars).forEach(k => { safe[k] = typeof vars[k] === 'string' ? esc(vars[k]) : vars[k]; });
-    // עיצוב חלקי בתוך שדה ({שם ב<b>הזמנה</b>}) שובר אותו: מסירים את התגיות מתוך הסוגריים לפני ההחלפה
-    const joined = tpl.replace(/\{([^{}]*)\}/g, (m, k) => '{' + k.replace(/<[^>]*>/g, '') + '}');
-    const out = sanitizeHtml(fillTemplate(joined, safe).replace(IMG, (m, src) => '<img src="' + esc(pic(src)) + '" alt="">'));
-    ensureFonts(fontsInHtml(out));
-    return out;
-  }
-  const rich = s => esc(s)
-    .replace(IMG, (m, src) => '<img class="pic" src="' + pic(src) + '" alt="">')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a target="_blank" rel="noopener" href="$2">$1</a>')
-    .replace(/!!([^!]+)!!/g, '<span class="ask">$1</span>')
-    .replace(/\*\*([^*]+)\*\*/g, '<span class="ttl">$1</span>')
-    .replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
-  return fillTemplate(tpl, vars).trim().split(/\n{2,}/).filter(Boolean)
-    .map(p => '<p>' + rich(p).replace(/\n/g, '<br>').replace(/(<span class="ttl">[^<]*<\/span>)<br>/g, '$1') + '</p>').join('');
+  const safe = {};
+  Object.keys(vars).forEach(k => { safe[k] = typeof vars[k] === 'string' ? esc(vars[k]) : vars[k]; });
+  // עיצוב חלקי בתוך שדה ({שם ב<b>הזמנה</b>}) שובר אותו: מסירים את התגיות מתוך הסוגריים לפני ההחלפה
+  const joined = tpl.replace(/\{([^{}]*)\}/g, (m, k) => '{' + k.replace(/<[^>]*>/g, '') + '}');
+  const out = sanitizeHtml(fillTemplate(joined, safe).replace(IMG, (m, src) => '<img src="' + esc(pic(src)) + '" alt="">'));
+  ensureFonts(fontsInHtml(out));
+  return out;
 }
 
 function esc(s) {

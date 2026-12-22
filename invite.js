@@ -22,7 +22,6 @@ function notFound() {
 }
 
 function render(g) {
-  const w = FORM_WORDS[g.form] || FORM_WORDS['יחיד'];
   const MAP = CONFIG.theme && CONFIG.theme.mapImage ? EVENT_DIR + CONFIG.theme.mapImage : '';
   // רק ברכת "נשמח לראות" מותאמת לנוסח הפניה. שאר ההודעות נטרליות.
   const T = {
@@ -43,8 +42,7 @@ function render(g) {
   app.innerHTML =
     (PREVIEW && new URLSearchParams(location.search).get('sample') !== '1' ? '<div class="banner"><b>תצוגה מקדימה</b><br>(בתצוגה המקדימה - זמן הצפיה בהזמנה, אישור כמות המשתתפים וההסעות אינם נשמרים במאגר הנתונים)</div>' : '') +
     (PREVIEW && !tpl ? '<div class="banner"><b>הנוסח ריק.</b><br>יש לכתוב נוסח לפני השמירה והשליחה</div>' : '') +
-    pageHtml(tpl, guestVars(g)) +
-    (tpl && !isHtmlTpl(tpl) && tpl.indexOf('!!') < 0 ? '<p class="ask">על מנת שנוכל להיערך נשמח ' + w.confirm + '</p>' : '') + // נוסחים ישנים בלי !!...!!: המשפט הקבוע, עד שיעבור לנוסח
+    '<div class="tpl">' + pageHtml(tpl, guestVars(g)) + '</div>' +
     stepperHtml({ id: 'count', label: 'כמות המשתתפים', min: 0, max: 50, value: g.count == null ? '' : g.count }) +
     (shuttles.length ? '<div class="tr" id="trBox" hidden><span>מעוניינים בהסעה?</span>' +
       '<label><input type="radio" name="tr" value="כן"' + (shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> כן</label>' +
