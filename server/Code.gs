@@ -54,9 +54,90 @@ const setProp_ = (name, value) => PropertiesService.getScriptProperties().setPro
 const delProp_ = name => PropertiesService.getScriptProperties().deleteProperty(key_(name));
 const eventSlug_ = () => SLUG || PropertiesService.getScriptProperties().getProperty('EVENT_SLUG');
 
+// אירוע חדש (בשרת המשותף): בגיליון הניהול כותבים בעמודה A שם לאירוע (אותיות קטנות באנגלית, ספרות ומקף),
+// ומריצים מהעורך את createEvents. לכל שורה בלי מזהה גיליון נוצרים: גיליון לאירוע (בתיקייה של גיליון הניהול),
+// סיסמת ניהול, מפתח מזהים, ותיקיית האירוע באתר. את כל השאר ממלאים בדף הניהול.
+const SITE_URL = 'https://yitshaks.github.io/invites/';
+const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzPd5HH6st_ED0fE4v7CHXsD40ysaLTkWP3Zabt1Jy8m0vaPA3z1f9wJFHCOi8vy-Yz/exec';
+
+function createEvents() {
+  const manageId = PropertiesService.getScriptProperties().getProperty('MANAGE_SHEET_ID');
+  if (!manageId) throw new Error('חסר MANAGE_SHEET_ID');
+  const sh = SpreadsheetApp.openById(manageId).getSheets()[0], n = sh.getLastRow() - 1;
+  const rows = n > 0 ? sh.getRange(2, 1, n, 4).getValues() : [];
+  let created = 0;
+  rows.forEach((r, i) => {
+    const slug = String(r[0]).trim();
+    if (!slug || String(r[1]).trim()) return;
+    if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('שם אירוע לא תקין: ' + slug);
+    if (rows.some((x, j) => j !== i && String(x[0]).trim() === slug)) throw new Error('שם אירוע כפול: ' + slug);
+    const row = createEvent_(slug, DriveApp.getFileById(manageId).getParents());
+    sh.getRange(i + 2, 2, 1, 3).setNumberFormat('@').setValues([[row.sheetId, row.ADMIN_TOKEN, row.SECRET_KEY]]);
+    Logger.log(slug + ': ' + SITE_URL + 'admin.html?e=' + slug + ' (הסיסמה בגיליון הניהול)');
+    created++;
+  });
+  Logger.log(created + ' אירועים נוצרו');
+}
+
+// אם שלב כלשהו נכשל, הגיליון החדש עובר לאשפה והשורה נשארת ריקה, כך שאפשר להריץ שוב
+function createEvent_(slug, folders) {
+  const p = PropertiesService.getScriptProperties();
+  const token = p.getProperty('GITHUB_TOKEN'), repo = p.getProperty('GITHUB_REPO');
+  if (!token || !repo) throw new Error('חסרים GITHUB_TOKEN ו-GITHUB_REPO');
+  const url = 'https://api.github.com/repos/' + repo + '/contents/events/' + slug + '/config.js';
+  const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  const cur = UrlFetchApp.fetch(url + '?ref=main', { headers, muteHttpExceptions: true }).getResponseCode();
+  if (cur !== 404) throw new Error(cur === 200 ? 'כבר קיימת באתר תיקייה בשם ' + slug : 'GitHub: ' + cur);
+
+  const ss = SpreadsheetApp.create('אירוע - ' + slug);
+  const file = DriveApp.getFileById(ss.getId());
+  try {
+    if (folders.hasNext()) file.moveTo(folders.next());
+    ss.getSheets()[0].setName(SHEET_NAME);
+    const row = {
+      sheetId: ss.getId(),
+      ADMIN_TOKEN: Utilities.getUuid().replace(/-/g, '').slice(0, 12),
+      SECRET_KEY: Utilities.getUuid() + Utilities.getUuid()
+    };
+    SLUG = slug; EVENT = row;
+    initSheet_();
+    const r = UrlFetchApp.fetch(url, {
+      method: 'put', contentType: 'application/json', headers, muteHttpExceptions: true,
+      payload: JSON.stringify({ message: 'אירוע חדש: ' + slug, content: Utilities.base64Encode(eventConfig_(slug), Utilities.Charset.UTF_8), branch: 'main' })
+    });
+    if (r.getResponseCode() !== 201) throw new Error('GitHub: ' + r.getResponseCode());
+    return row;
+  } catch (err) {
+    file.setTrashed(true);
+    throw err;
+  }
+}
+
+function eventConfig_(slug) {
+  return [
+    '// הגדרות האירוע. כל הנתיבים יחסיים לתיקייה הזו.',
+    '// הנוסחים (נוסח הדף ונוסח הוואטסאפ) נשמרים בגיליון ונערכים בדף הניהול, בלשונית "נוסחי ההזמנות".',
+    'window.CONFIG = {',
+    "  API_URL: '" + SERVER_URL + '?e=' + slug + "',",
+    '',
+    '  theme: {',
+    "    bg: '#fbf3f1',",
+    "    bgImage: '', // למשל 'img/bg.jpg'",
+    '    decor: []',
+    '  }',
+    '};',
+    ''
+  ].join('\n');
+}
+
 function setup() {
   if (!prop_('SECRET_KEY')) setProp_('SECRET_KEY', Utilities.getUuid() + Utilities.getUuid());
   if (!prop_('ADMIN_TOKEN')) setProp_('ADMIN_TOKEN', Utilities.getUuid().replace(/-/g, '').slice(0, 12));
+  initSheet_();
+  Logger.log('ADMIN_TOKEN = ' + prop_('ADMIN_TOKEN'));
+}
+
+function initSheet_() {
   const sh = sheet_();
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
   sh.setFrozenRows(1);
@@ -66,7 +147,6 @@ function setup() {
   sh.getRange(2, COL.SENT, sh.getMaxRows() - 1, 1).setNumberFormat(DT_FORMAT);
   const t = readTemplates_();
   if (!settings_().getRange('A3').getValue()) saveTemplates_(t.page, t.message); // רק יוצר את התוויות. הנוסחים נשארים ריקים עד שהמנהל כותב אותם
-  Logger.log('ADMIN_TOKEN = ' + prop_('ADMIN_TOKEN'));
 }
 
 function onOpen() {
