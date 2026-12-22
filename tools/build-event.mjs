@@ -97,7 +97,7 @@ for (const slug of slugs) {
     ? versioned(uploaded, SITE + 'events/' + slug + '/img/share.jpg')
     : versioned(path.join(ROOT, DEFAULT_IMAGE), SITE + DEFAULT_IMAGE);
   fs.writeFileSync(path.join(dir, 'index.html'), page({
-    rel: '../../', title: share.title || cfg.title || 'הזמנה', description: share.description || DEFAULT_DESC, image
+    rel: '../../', title: share.title || 'הזמנה', description: share.description || DEFAULT_DESC, image
   }));
   console.log('נוצר events/' + slug + '/index.html' + '  (תמונה: ' + image + ')');
 }

@@ -71,12 +71,11 @@ const EMPTY_MSG = 'נוסח ההזמנה ריק. יש לכתוב נוסח בלש
 const EMPTY_WA = 'הודעת הוואטסאפ ריקה. יש לכתוב הודעה בלשונית "נוסחי ההזמנות", בתת-לשונית "וואטסאפ", ולשמור לפני שליחה';
 const pageEmpty = () => !!settings && !settings.page;
 const messageEmpty = () => !!settings && !settings.message;
-// תצוגת הקישור: כותרת ראשית, כותרת משנית ותמונה שונה מברירת המחדל הם חובה. הכותרות נשמרות בגיליון; תמונה אפשר להגדיר גם באירוע (config.js)
+// תצוגת הקישור: כותרת ראשית, כותרת משנית ותמונה שונה מברירת המחדל הם חובה. הכותרות נשמרות בגיליון והתמונה בקובץ img/share.jpg
 const EMPTY_SHARE = 'כותרת ראשית, כותרת משנית או תמונת תצוגה חסרות. יש להשלים אותן בלשונית "נוסחי ההזמנות", בתת-לשונית "וואטסאפ", ולשמור לפני שליחה';
-const cfgImage = () => (CONFIG.share || {}).image;
 const shareSaved = () => {
   const ss = (settings && settings.share) || {};
-  return !!ss.title && !!ss.description && !!(shImgSaved || cfgImage());
+  return !!ss.title && !!ss.description && !!shImgSaved;
 };
 const shareEmpty = () => !!settings && shImgChecked && !shareSaved();
 const sendBlock = () => pageEmpty() ? EMPTY_MSG : messageEmpty() ? EMPTY_WA : shareEmpty() ? EMPTY_SHARE : '';

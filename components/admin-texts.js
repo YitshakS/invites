@@ -153,7 +153,7 @@ function waReason() {
   if (!v.trim() || (msgDefault && v === DEFAULT_MESSAGE)) return WA_REASONS[0];
   if (!$('#shTitle').value.trim()) return WA_REASONS[1];
   if (!$('#shDesc').value.trim()) return WA_REASONS[2];
-  if (shImgChecked && !shImgSaved && !shImgDirty && !cfgImage()) return WA_REASONS[3];
+  if (shImgChecked && !shImgSaved && !shImgDirty) return WA_REASONS[3];
   return '';
 }
 function syncWaSave() {
@@ -204,7 +204,7 @@ function textPreview() {
   try { host = new URL(inviteLink).host; } catch (e) {}
   $('#waPrev').innerHTML = (!showCard ? '' :
     '<div class="card">' + (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="">' : '') +
-    '<div><b dir="auto">' + esc(sh.title || CONFIG.title || 'הזמנה') + '</b>' + String(sh.description || '').split('\n').map(p => '<span dir="auto">' + (esc(p) || '<br>') + '</span>').join('') + '<small dir="auto">' + esc(host) + iconSvg('link', 18) + '</small></div></div>') +
+    '<div><b dir="auto">' + esc(sh.title || 'הזמנה') + '</b>' + String(sh.description || '').split('\n').map(p => '<span dir="auto">' + (esc(p) || '<br>') + '</span>').join('') + '<small dir="auto">' + esc(host) + iconSvg('link', 18) + '</small></div></div>') +
     '<div class="txt">' + msg.split('\n').map(p => '<div dir="auto">' + (waFormat(esc(p)) || '<br>') + '</div>').join('') + '</div>'; // כל פסקה (ירידת שורה) מקבלת כיוון לפי האות הראשונה שבה, כמו בוואטסאפ
 }
 function sendTpl() {
@@ -222,6 +222,7 @@ function fillTextTab() {
   if (!settings) return;
   setPageEditor(settings.page); $('#tplMsg').value = settings.message || DEFAULT_MESSAGE; msgDefault = !settings.message; syncWaSave();
   const ss = settings.share || {};
+  document.title = 'ניהול הזמנות - ' + (ss.title || EVENT);
   $('#shTitle').value = ss.title || ''; // בלי ערך ברירת מחדל: אירוע חדש מתחיל עם שדות ריקים
   $('#shDesc').value = ss.description || '';
   // יש תמונה שמורה אם הקובץ img/share.jpg קיים (נכתב בהעלאה)

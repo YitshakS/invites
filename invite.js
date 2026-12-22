@@ -213,7 +213,6 @@ function render(g) {
 
 (async () => {
   try { await loadEvent(); } catch (e) { return notFound(); }
-  document.title = CONFIG.title || 'הזמנה';
   try { adminToken = localStorage.getItem(tokenKey()) || ''; } catch (e) {}
   // sample=1: תצוגה מקדימה עם אורח לדוגמה (אבי כהן), בלי לטעון אורח מהשרת. משמשת את לשונית "נוסחים"
   const SAMPLE = new URLSearchParams(location.search).get('sample') === '1';

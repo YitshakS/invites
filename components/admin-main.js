@@ -15,7 +15,6 @@ $('#enter').onclick = async () => {
 $('#refresh').onclick = () => load(true).catch(() => {});
 
 loadEvent().then(() => {
-  document.title = 'ניהול הזמנות - ' + (CONFIG.title || EVENT);
   applyCols('');
   try { token = localStorage.getItem(tokenKey()) || ''; } catch (e) {}
   if (!CONFIG.API_URL) token = 'demo';
