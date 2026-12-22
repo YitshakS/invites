@@ -16,7 +16,6 @@ window.CONFIG = {
   theme: {
     bg: '#eaf3fb',
     bgImage: 'img/sky.webp',
-    mapImage: 'img/map.jpg', // מפת הגעה (ריק = בלי מפה)
     decor: [
       { src: 'img/items/carriage.png', css: 'left:6%;top:4%;height:min(20vh,30vw)' },
       { src: 'img/items/teddy.png', css: 'right:5%;top:5%;height:min(14vh,22vw)' },
@@ -39,7 +38,9 @@ window.CONFIG = {
     '<p><strong style="color: #7a5a3c">הברית בשעה 16:45 בעתודה לשכונה הדרומית של הישוב אביתר</strong></p>' +
     '<p><strong style="color: #7a5a3c">ולאחר מכן סעודת המצווה בבית הכנסת עץ יהודה בישוב אביתר</strong></p>' +
     '<p><br></p>' +
-    '<p><strong style="color: #c62828">על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}</strong></p>',
+    '<p><strong style="color: #c62828">על מנת שנוכל להיערך נשמח {לאישורך|לאישורך|לאישורכם|לאישורכן}</strong></p>' +
+    '<p><br></p>' +
+    '<p>{תמונה}</p>',
 
   messageTemplate:
     '{שם בהזמנה} {היקר|היקרה|היקרים|היקרות},\nבשבח והודיה לה\' יתברך\nאנו שמחים ונרגשים {להודיעך|להודיעך|להודיעכם|להודיעכן} על שמחת ברית המילה של בננו\n*שתחול בעז"ה ביום שלישי זה!*\nפרטים נוספים ואישור הגעה בקישור:\n{קישור}'

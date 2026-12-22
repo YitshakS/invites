@@ -121,8 +121,8 @@ function sanitizeHtml(html) {
     ALLOWED_ATTR: ['style', 'href', 'target', 'rel', 'src', 'alt']
   });
 }
-// {תמונה} = התמונה שהועלתה מלוח הניהול (img/page.jpg). pageImgOverride: תמונה שנבחרה ועוד לא נשמרה (תצוגה מקדימה)
-const PAGE_IMG = 'page.jpg';
+// {תמונה} = התמונה שהועלתה מלוח הניהול (img/invitation.jpg). pageImgOverride: תמונה שנבחרה ועוד לא נשמרה (תצוגה מקדימה)
+const PAGE_IMG = 'invitation.jpg';
 let pageImgOverride = '';
 function pageHtml(tpl, vars) {
   tpl = String(tpl || '').replace(/\{(?:<[^>]*>|\s)*תמונה(?:<[^>]*>|\s)*\}/g, '{' + PAGE_IMG + '}');

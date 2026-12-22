@@ -520,7 +520,7 @@
   let shImgData = '', shImgDirty = false, shImgSaved = false, shImgChecked = false;
   // ---- עורך נוסח הדף (Quill). נטען רק כשפותחים את לשונית הנוסחים. העיצוב נשמר בתוך הטקסט (style) ומנוקה ב-sanitizeHtml לפני שמירה ותצוגה ----
   let quill = null, quillP = null, pendingPage = null, pendingDefault = false, defaultSnap = null; // defaultSnap: תוכן העורך כשהוא עדיין ברירת המחדל שלא נערכה
-  // תמונת נוסח הדף ({תמונה}): pgImgData = נבחרה ועוד לא נשמרה, pgImgSaved = קיים בשרת img/page.jpg
+  // תמונת נוסח הדף ({תמונה}): pgImgData = נבחרה ועוד לא נשמרה, pgImgSaved = קיים בשרת img/invitation.jpg
   let pgImgData = '', pgImgSaved = false;
   const PAGE_TOKEN = /\{\s*תמונה\s*\}/;
   document.querySelectorAll('#tplTb [data-icon]').forEach(el => { el.innerHTML = iconSvg(el.dataset.icon, 19); });
@@ -736,7 +736,7 @@
     imgCheck.catch(() => false).then(ok => { shImgSaved = ok; shImgChecked = true; syncShImg(); textPreview(); render(); });
     syncShImg();
     pgImgData = ''; pgImgSaved = false;
-    const pgCheck = CONFIG.API_URL ? fetch(EVENT_DIR + 'img/page.jpg', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok) : Promise.resolve(!!localStorage.getItem('mockPageImage'));
+    const pgCheck = CONFIG.API_URL ? fetch(EVENT_DIR + 'img/invitation.jpg', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok) : Promise.resolve(!!localStorage.getItem('mockPageImage'));
     pgCheck.catch(() => false).then(ok => { pgImgSaved = ok; });
   }
   // תמונה שנבחרה מוקטנת ונשמרת כ-JPEG: קודם יורדת האיכות, עד שהקובץ קטן מספיק להעלאה.

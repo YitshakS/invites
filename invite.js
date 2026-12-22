@@ -21,52 +21,14 @@ function notFound() {
   app.innerHTML = '<p class="hl">נראה שהקישור אינו תקין</p><h2>404</h2><h1>הדף לא קיים</h1>';
 }
 
-function render(g) {
-  const MAP = CONFIG.theme && CONFIG.theme.mapImage ? EVENT_DIR + CONFIG.theme.mapImage : '';
-  // רק ברכת "נשמח לראות" מותאמת לנוסח הפניה. שאר ההודעות נטרליות.
-  const T = {
-    'יחיד': { see1: 'נשמח לראותך', seeN: 'נשמח לראותכם' },
-    'יחידה': { see1: 'נשמח לראותך', seeN: 'נשמח לראותכם' },
-    'רבים': { see1: 'נשמח לראותכם', seeN: 'נשמח לראותכם' },
-    'רבות': { see1: 'נשמח לראותכן', seeN: 'נשמח לראותכן' }
-  }[g.form] || { see1: 'נשמח לראותך', seeN: 'נשמח לראותכם' };
-  saved = g.count;
-  // הסעות (מוגדרות בלוח הניהול): לכל הסעה, מספר הנוסעים שהמוזמן בחר. ריק = לא ענה, 0 = לא מעוניין
-  const shuttles = shuttlesOverride || g.shuttles || [], mine = g.mine || {};
-  const mineN = s => (mine[s.name] === '' || mine[s.name] == null ? 0 : Number(mine[s.name]));
-  const answered = shuttles.some(s => mine[s.name] !== '' && mine[s.name] != null);
-  lastG = g;
-  // בתצוגה מקדימה נוסח ריק מוצג ריק (המנהל מחק הכל, וביטול בעורך מחזיר). רק האורחים מקבלים את ברירת המחדל
-  const tpl = tplOverride != null ? tplOverride : (CONFIG.pageTemplate || g.pageTemplate || '');
-  if (!tpl && !PREVIEW) return notFound(); // אין נוסח שמור: לא מציגים ברירת מחדל לאורחים
-  app.innerHTML =
-    (PREVIEW && new URLSearchParams(location.search).get('sample') !== '1' ? '<div class="banner"><b>תצוגה מקדימה</b><br>(בתצוגה המקדימה - זמן הצפיה בהזמנה, אישור כמות המשתתפים וההסעות אינם נשמרים במאגר הנתונים)</div>' : '') +
-    (PREVIEW && !tpl ? '<div class="banner"><b>הנוסח ריק.</b><br>יש לכתוב נוסח לפני השמירה והשליחה</div>' : '') +
-    '<div class="tpl">' + pageHtml(tpl, guestVars(g)) + '</div>' +
-    stepperHtml({ id: 'count', label: 'כמות המשתתפים', min: 0, max: 50, value: g.count == null ? '' : g.count }) +
-    (shuttles.length ? '<div class="tr" id="trBox" hidden><span>מעוניינים בהסעה?</span>' +
-      '<label><input type="radio" name="tr" value="כן"' + (shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> כן</label>' +
-      '<label><input type="radio" name="tr" value="לא"' + (answered && !shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> לא</label>' +
-      '<div class="trl" id="trL" hidden>' + shuttles.map((s, i) =>
-        '<div class="trs"><label><input type="checkbox" class="trc" data-i="' + i + '"' + (mineN(s) > 0 ? ' checked' : '') + (s.left === 0 ? ' disabled' : '') + '> ' + esc(s.name) + (s.left === 0 ? ' (מלאה)' : '') + '</label>' +
-        '<span class="trn" hidden>' + stepperHtml({ id: 'trq' + i, name: 'מספר נוסעים ב' + s.name, min: 1, value: mineN(s) > 0 ? mineN(s) : '', cls: 'sm', attrs: 'class="trq" data-i="' + i + '"' }) + ' נוסעים</span></div>').join('') +
-      '</div></div>' : '') +
-    '<div class="btn-row center"><button type="button" class="btn-save" id="ok" disabled>אישור</button></div>' +
-    '<p id="msg"></p>' +
-    (MAP ? '<p class="mapbox"><span class="muted">מפת הגעה (לחיצה להגדלה)</span><a href="' + esc(MAP) + '"><img class="map" src="' + esc(MAP) + '" alt="מפת הגעה"></a></p>' : '');
-  app.querySelectorAll('img.pic').forEach(i => { i.onerror = () => i.remove(); }); // {תמונה} בלי קובץ: לא מציגים תמונה שבורה
-  const count = document.getElementById('count'), ok = document.getElementById('ok'), msg = document.getElementById('msg');
-
-  // מפת ההגעה נפתחת בחלון מודל. הרקע וכפתור הסגירה קבועים, וההגדלה (צביטה, גלגלת, הקשה כפולה) והגרירה פועלות רק על המפה עצמה
-  const mapLink = app.querySelector('.mapbox a');
-  if (mapLink) {
-    let modal = document.getElementById('mapModal');
-    if (!modal) {
-      modal = document.createElement('div'); modal.id = 'mapModal'; modal.hidden = true;
-      modal.innerHTML = '<button type="button" class="icon-btn overlay" id="mapClose" aria-label="סגירה">✕</button><div class="mapstage"><img id="mapBig" alt="מפת הגעה" draggable="false"></div><div class="maphint">צביטה או הקשה כפולה: הגדלה והקטנה</div>';
-      document.body.append(modal);
-    }
-    const stage = modal.querySelector('.mapstage'), big = document.getElementById('mapBig');
+// תמונה מהנוסח נפתחת בחלון מודל. הרקע וכפתור הסגירה קבועים, וההגדלה (צביטה, גלגלת, הקשה כפולה) והגרירה פועלות רק על התמונה עצמה
+let zoomOpen = null;
+function openZoom(src) {
+  if (!zoomOpen) {
+    const modal = document.createElement('div'); modal.id = 'zoomModal'; modal.hidden = true;
+    modal.innerHTML = '<button type="button" class="icon-btn overlay" id="zoomClose" aria-label="סגירה">✕</button><div class="zoomstage"><img id="zoomBig" alt="" draggable="false"></div><div class="zoomhint">צביטה או הקשה כפולה: הגדלה והקטנה</div>';
+    document.body.append(modal);
+    const stage = modal.querySelector('.zoomstage'), big = document.getElementById('zoomBig');
     let s = 1, tx = 0, ty = 0;
     const pts = new Map();
     let start = null, moved = false, lastTap = 0;
@@ -84,9 +46,9 @@ function render(g) {
     };
     const reset = () => { s = 1; tx = 0; ty = 0; apply(); };
     const hide = () => { modal.hidden = true; document.body.style.overflow = ''; reset(); };
-    const close = () => { if (!modal.hidden && history.state && history.state.map) history.back(); else hide(); };
-    mapLink.onclick = e => { e.preventDefault(); big.src = mapLink.href; modal.hidden = false; document.body.style.overflow = 'hidden'; reset(); history.pushState({ map: 1 }, ''); };
-    document.getElementById('mapClose').onclick = close;
+    const close = () => { if (!modal.hidden && history.state && history.state.zoom) history.back(); else hide(); };
+    zoomOpen = src => { big.src = src; modal.hidden = false; document.body.style.overflow = 'hidden'; reset(); history.pushState({ zoom: 1 }, ''); };
+    document.getElementById('zoomClose').onclick = close;
     window.addEventListener('popstate', hide);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
     stage.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, s * Math.pow(1.0015, -e.deltaY)); }, { passive: false });
@@ -122,6 +84,48 @@ function render(g) {
     };
     stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', e => { pts.delete(e.pointerId); });
   }
+  zoomOpen(src);
+}
+
+function render(g) {
+  // רק ברכת "נשמח לראות" מותאמת לנוסח הפניה. שאר ההודעות נטרליות.
+  const T = {
+    'יחיד': { see1: 'נשמח לראותך', seeN: 'נשמח לראותכם' },
+    'יחידה': { see1: 'נשמח לראותך', seeN: 'נשמח לראותכם' },
+    'רבים': { see1: 'נשמח לראותכם', seeN: 'נשמח לראותכם' },
+    'רבות': { see1: 'נשמח לראותכן', seeN: 'נשמח לראותכן' }
+  }[g.form] || { see1: 'נשמח לראותך', seeN: 'נשמח לראותכם' };
+  saved = g.count;
+  // הסעות (מוגדרות בלוח הניהול): לכל הסעה, מספר הנוסעים שהמוזמן בחר. ריק = לא ענה, 0 = לא מעוניין
+  const shuttles = shuttlesOverride || g.shuttles || [], mine = g.mine || {};
+  const mineN = s => (mine[s.name] === '' || mine[s.name] == null ? 0 : Number(mine[s.name]));
+  const answered = shuttles.some(s => mine[s.name] !== '' && mine[s.name] != null);
+  lastG = g;
+  // בתצוגה מקדימה נוסח ריק מוצג ריק (המנהל מחק הכל, וביטול בעורך מחזיר). רק האורחים מקבלים את ברירת המחדל
+  const tpl = tplOverride != null ? tplOverride : (CONFIG.pageTemplate || g.pageTemplate || '');
+  if (!tpl && !PREVIEW) return notFound(); // אין נוסח שמור: לא מציגים ברירת מחדל לאורחים
+  app.innerHTML =
+    (PREVIEW && new URLSearchParams(location.search).get('sample') !== '1' ? '<div class="banner"><b>תצוגה מקדימה</b><br>(בתצוגה המקדימה - זמן הצפיה בהזמנה, אישור כמות המשתתפים וההסעות אינם נשמרים במאגר הנתונים)</div>' : '') +
+    (PREVIEW && !tpl ? '<div class="banner"><b>הנוסח ריק.</b><br>יש לכתוב נוסח לפני השמירה והשליחה</div>' : '') +
+    '<div class="tpl">' + pageHtml(tpl, guestVars(g)) + '</div>' +
+    stepperHtml({ id: 'count', label: 'כמות המשתתפים', min: 0, max: 50, value: g.count == null ? '' : g.count }) +
+    (shuttles.length ? '<div class="tr" id="trBox" hidden><span>מעוניינים בהסעה?</span>' +
+      '<label><input type="radio" name="tr" value="כן"' + (shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> כן</label>' +
+      '<label><input type="radio" name="tr" value="לא"' + (answered && !shuttles.some(s => mineN(s) > 0) ? ' checked' : '') + '> לא</label>' +
+      '<div class="trl" id="trL" hidden>' + shuttles.map((s, i) =>
+        '<div class="trs"><label><input type="checkbox" class="trc" data-i="' + i + '"' + (mineN(s) > 0 ? ' checked' : '') + (s.left === 0 ? ' disabled' : '') + '> ' + esc(s.name) + (s.left === 0 ? ' (מלאה)' : '') + '</label>' +
+        '<span class="trn" hidden>' + stepperHtml({ id: 'trq' + i, name: 'מספר נוסעים ב' + s.name, min: 1, value: mineN(s) > 0 ? mineN(s) : '', cls: 'sm', attrs: 'class="trq" data-i="' + i + '"' }) + ' נוסעים</span></div>').join('') +
+      '</div></div>' : '') +
+    '<div class="btn-row center"><button type="button" class="btn-save" id="ok" disabled>אישור</button></div>' +
+    '<p id="msg"></p>';
+  app.querySelectorAll('img.pic').forEach(i => {
+    i.onerror = () => { if (i.nextElementSibling && i.nextElementSibling.className === 'pichint') i.nextElementSibling.remove(); i.remove(); }; // {תמונה} בלי קובץ: לא מציגים תמונה שבורה
+    i.insertAdjacentHTML('afterend', '<span class="pichint">לחיצה על התמונה להגדלה</span>');
+    i.tabIndex = 0; i.setAttribute('role', 'button'); i.setAttribute('aria-label', 'הגדלת התמונה');
+    i.onclick = e => { e.preventDefault(); openZoom(i.src); };
+    i.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(i.src); } };
+  });
+  const count = document.getElementById('count'), ok = document.getElementById('ok'), msg = document.getElementById('msg');
   // הסעות (רק כשהוגדרו בלוח הניהול): נשאלות רק כשיש משתתפים, ונשמרות יחד עם הכמות
   const trBox = document.getElementById('trBox'), trL = document.getElementById('trL');
   const trChk = [...app.querySelectorAll('.trc')], trQty = [...app.querySelectorAll('.trq')];

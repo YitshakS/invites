@@ -14,7 +14,6 @@ window.CONFIG = {
   theme: {
     bg: '#fbf3f1',
     bgImage: '', // למשל 'img/bg.jpg'
-    mapImage: '', // למשל 'img/map.jpg'
     decor: []
   }
 };

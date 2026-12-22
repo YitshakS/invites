@@ -59,15 +59,12 @@ button { cursor: pointer; border-radius: 10px; border: 1px solid var(--line); ba
 button:disabled { background: #8d9aa8; color: #fff; cursor: default; border-color: transparent; }
 input, select { border: 1px solid var(--line); border-radius: 10px; padding: .4em .6em; background: #fff; color: var(--ink); }
 
-#mapModal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .82); touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
-#mapModal[hidden] { display: none; }
-#mapModal .mapstage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
-#mapBig { position: absolute; left: 50%; top: 50%; width: min(96vw, 1200px); height: auto; transform: translate(-50%, -50%); transform-origin: center; border-radius: 10px; background: #fff; will-change: transform; -webkit-user-drag: none; user-select: none; }
-#mapClose { position: absolute; z-index: 2; top: 12px; left: 12px; }
-#mapModal .maphint { position: absolute; z-index: 2; bottom: 14px; left: 0; right: 0; text-align: center; color: #fff; font-size: .8rem; opacity: .85; pointer-events: none; }
-.mapbox { margin: .2em 0 .8em; }
-.mapbox .map { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
-.mapbox .muted { display: block; font-size: .8rem; margin-bottom: 4px; }
+#zoomModal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .82); touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
+#zoomModal[hidden] { display: none; }
+#zoomModal .zoomstage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+#zoomBig { position: absolute; left: 50%; top: 50%; width: min(96vw, 1200px); height: auto; transform: translate(-50%, -50%); transform-origin: center; border-radius: 10px; background: #fff; will-change: transform; -webkit-user-drag: none; user-select: none; }
+#zoomClose { position: absolute; z-index: 2; top: 12px; left: 12px; }
+#zoomModal .zoomhint { position: absolute; z-index: 2; bottom: 14px; left: 0; right: 0; text-align: center; color: #fff; font-size: .8rem; opacity: .85; pointer-events: none; }
 
 .loading { padding: 1.5em 0; }
 .loading p { margin: .5em 0 0; }
@@ -91,7 +88,8 @@ input, select { border: 1px solid var(--line); border-radius: 10px; padding: .4e
 .tpl p { margin: 0; }
 
 /* תמונות בתוך נוסח הדף */
-.card img.pic { display: block; max-width: 100%; height: auto; margin: .6em auto; border-radius: 10px; }
+.card img.pic { display: block; max-width: 100%; height: auto; margin: .6em auto; border-radius: 10px; cursor: zoom-in; }
+.pichint { display: block; font-size: .8rem; color: var(--muted); }
 
 /* שאלת הסעה (רק באירועים שהוגדרו בהם הסעות בלוח הניהול) */
 .tr .trl { flex-basis: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 10px; }

@@ -102,9 +102,9 @@ function doPost(e) {
         }
         // תמונת תצוגת הקישור: נשמרת בקומיט לריפו, והקומיט עצמו מפעיל את בניית האתר (לכן אין צורך בהפעלה נוספת)
         if (d.shareImage) { image = saveImage_(String(d.shareImage), 'share.jpg', 'תמונת תצוגת הקישור'); if (image === 'uploaded') build = 'started'; }
-        let pageImage = 'none'; // תמונת נוסח הדף ({תמונה}): img/page.jpg
-        if (d.pageImage) pageImage = saveImage_(String(d.pageImage), 'page.jpg', 'תמונת נוסח ההזמנה');
-        else if (d.deletePageImage) pageImage = deleteImage_('page.jpg', 'תמונת נוסח ההזמנה');
+        let pageImage = 'none'; // תמונת נוסח הדף ({תמונה}): img/invitation.jpg
+        if (d.pageImage) pageImage = saveImage_(String(d.pageImage), 'invitation.jpg', 'תמונת נוסח ההזמנה');
+        else if (d.deletePageImage) pageImage = deleteImage_('invitation.jpg', 'תמונת נוסח ההזמנה');
         return json_({ ok: true, build, image, pageImage });
       });
       case 'deleteShareImage': return withLock_(() => json_({ ok: true, image: deleteImage_('share.jpg', 'תמונת תצוגת הקישור') }));
